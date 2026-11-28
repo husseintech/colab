@@ -65,7 +65,10 @@ export default function StudentsManager() {
     const j = await r.json();
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: j.error });
-    setMsg({ ok: true, text: `تم إنشاء ${j.created} حساب${j.skipped ? ` (تم تجاهل ${j.skipped} لأن الرقم المدرسي مستخدم)` : ""}` });
+    setMsg({
+      ok: true,
+      text: `تم إنشاء ${j.created} حساب${j.skipped ? ` (تم تجاهل ${j.skipped} لأن الرقم المدرسي مستخدم — استخدم 🔑 لتغيير كلمة مروره)` : ""}${mode === "single" && j.created ? ` — بيانات الدخول: الرقم ${form.username} / كلمة المرور ${form.password}` : ""}`,
+    });
     setForm({ username: "", fullName: "", grade: "", password: "" });
     setBulk("");
     load();
@@ -145,7 +148,7 @@ export default function StudentsManager() {
           <div className="grid gap-4 md:grid-cols-4">
             <div>
               <label className="label">الرقم المدرسي *</label>
-              <input className="input" dir="ltr" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
+              <input className="input" dir="ltr" autoComplete="off" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
             </div>
             <div>
               <label className="label">اسم الطالب *</label>
@@ -160,7 +163,7 @@ export default function StudentsManager() {
             </div>
             <div>
               <label className="label">كلمة المرور * (4 أحرف على الأقل)</label>
-              <input className="input" dir="ltr" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={4} />
+              <input className="input" dir="ltr" type="text" autoComplete="off" data-lpignore="true" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={4} />
             </div>
           </div>
         ) : (
