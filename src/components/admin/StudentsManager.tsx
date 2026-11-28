@@ -1,0 +1,182 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { GRADES } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+type Student = {
+  id: number;
+  username: string;
+  fullName: string;
+  grade: string;
+  active: boolean;
+  points: number;
+  games: number;
+};
+
+export default function StudentsManager() {
+  const [rows, setRows] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState("");
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [form, setForm] = useState({ username: "", fullName: "", grade: "", password: "" });
+  const [bulk, setBulk] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const r = await fetch("/api/admin/students", { cache: "no-store" });
+    if (r.ok) setRows(await r.json());
+    setLoading(false);
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    setBusy(true);
+    const r = await fetch("/api/admin/students", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(mode === "bulk" ? { bulk } : form),
+    });
+    const j = await r.json();
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: j.error });
+    setMsg({ ok: true, text: `تم إنشاء ${j.created} حساب${j.skipped ? ` (تم تجاهل ${j.skipped} لأن الرقم المدرسي مستخدم)` : ""}` });
+    setForm({ username: "", fullName: "", grade: "", password: "" });
+    setBulk("");
+    load();
+  }
+
+  async function patch(id: number, body: Record<string, unknown>) {
+    const r = await fetch(`/api/admin/students/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) alert((await r.json()).error);
+    return r.ok;
+  }
+
+  async function resetPassword(s: Student) {
+    const p = prompt(`كلمة المرور الجديدة للطالب ${s.fullName}:`);
+    if (!p) return;
+    if (await patch(s.id, { password: p })) alert("تم تغيير كلمة المرور");
+  }
+
+  async function toggle(s: Student) {
+    if (await patch(s.id, { active: !s.active })) setRows((rs) => rs.map((x) => (x.id === s.id ? { ...x, active: !s.active } : x)));
+  }
+
+  async function remove(s: Student) {
+    if (!confirm(`حذف حساب ${s.fullName} مع جميع نقاطه وشاراته؟`)) return;
+    const r = await fetch(`/api/admin/students/${s.id}`, { method: "DELETE" });
+    if (r.ok) setRows((rs) => rs.filter((x) => x.id !== s.id));
+  }
+
+  const filtered = useMemo(() => rows.filter((r) => !q || `${r.fullName} ${r.username} ${r.grade}`.includes(q.trim())), [rows, q]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-black text-royal-900">🎮 حسابات الطلبة</h1>
+        <p className="mt-1 text-slate-500">أنشئ حسابات الطلبة لمركز الألعاب التعليمية (الرقم المدرسي + كلمة مرور بسيطة).</p>
+      </div>
+
+      <form onSubmit={create} className="card space-y-4 p-6">
+        <div className="flex gap-2">
+          {(["single", "bulk"] as const).map((m) => (
+            <button type="button" key={m} onClick={() => setMode(m)} className={cn("rounded-lg px-4 py-2 text-sm font-bold", mode === m ? "bg-royal-700 text-white" : "bg-slate-100")}>
+              {m === "single" ? "طالب واحد" : "إضافة جماعية"}
+            </button>
+          ))}
+        </div>
+        {mode === "single" ? (
+          <div className="grid gap-4 md:grid-cols-4">
+            <div>
+              <label className="label">الرقم المدرسي *</label>
+              <input className="input" dir="ltr" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
+            </div>
+            <div>
+              <label className="label">اسم الطالب *</label>
+              <input className="input" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
+            </div>
+            <div>
+              <label className="label">الصف</label>
+              <select className="input" value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })}>
+                <option value="">—</option>
+                {GRADES.map((g) => <option key={g}>{g}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label">كلمة المرور * (4 أحرف على الأقل)</label>
+              <input className="input" dir="ltr" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={4} />
+            </div>
+          </div>
+        ) : (
+          <div>
+            <label className="label">سطر لكل طالب بالصيغة: الرقم المدرسي، الاسم، الصف، كلمة المرور</label>
+            <textarea
+              className="input min-h-40 font-mono text-sm"
+              placeholder={"20261, أحمد محمد العمور, الرابع, 1234\n20262, محمد خليل أبو عرام, الرابع, 5678"}
+              value={bulk}
+              onChange={(e) => setBulk(e.target.value)}
+              required
+            />
+            <p className="mt-1 text-xs text-slate-400">إذا تُركت كلمة المرور فارغة تُستخدم كلمة مرور مساوية للرقم المدرسي. يمكن اللصق مباشرة من Excel.</p>
+          </div>
+        )}
+        {msg && <p className={cn("rounded-xl p-3 text-sm font-semibold", msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>{msg.text}</p>}
+        <button className="btn-primary" disabled={busy}>{busy ? "جارٍ الإنشاء..." : "إنشاء الحسابات"}</button>
+      </form>
+
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-extrabold text-royal-900">الطلبة ({rows.length})</h2>
+        <input className="input w-64" placeholder="بحث بالاسم أو الرقم..." value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div className="card overflow-x-auto">
+        <table className="w-full min-w-[700px] text-sm">
+          <thead className="bg-slate-50 text-slate-600">
+            <tr>
+              <th className="px-4 py-3 text-right">الرقم المدرسي</th>
+              <th className="px-4 py-3 text-right">الاسم</th>
+              <th className="px-4 py-3 text-right">الصف</th>
+              <th className="px-4 py-3 text-right">النقاط</th>
+              <th className="px-4 py-3 text-right">مرات اللعب</th>
+              <th className="px-4 py-3 text-right">الحالة</th>
+              <th className="px-4 py-3 text-right">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {loading ? (
+              <tr><td colSpan={7} className="p-10 text-center text-slate-400">جارٍ التحميل...</td></tr>
+            ) : !filtered.length ? (
+              <tr><td colSpan={7} className="p-10 text-center text-slate-400">لا يوجد طلبة.</td></tr>
+            ) : (
+              filtered.map((s) => (
+                <tr key={s.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-mono" dir="ltr">{s.username}</td>
+                  <td className="px-4 py-3 font-semibold">{s.fullName}</td>
+                  <td className="px-4 py-3">{s.grade || "—"}</td>
+                  <td className="px-4 py-3 font-bold text-gold-700">{s.points}</td>
+                  <td className="px-4 py-3">{s.games}</td>
+                  <td className="px-4 py-3">
+                    <span className={cn("chip", s.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600")}>{s.active ? "فعّال" : "موقوف"}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-1.5">
+                      <button className="rounded-lg bg-royal-50 px-2.5 py-1 text-xs font-bold text-royal-700" onClick={() => resetPassword(s)}>🔑 كلمة مرور</button>
+                      <button className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold" onClick={() => toggle(s)}>{s.active ? "إيقاف" : "تفعيل"}</button>
+                      <button className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600" onClick={() => remove(s)}>🗑</button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

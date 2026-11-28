@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# منصة «قيمة التعاون داخل المدارس»
 
-## Getting Started
+منصة توثيق مبادرة **قيمة التعاون** في **مدرسة ذكور المنصور الأساسية** — مديرية التربية والتعليم / يطا،
+بإشراف مدير المدرسة **حسين حمامده**، ضمن برنامج تعزيز القيم لوزارة التربية والتعليم العالي (2026/2027).
 
-First, run the development server:
+## التقنيات
+- **Next.js 16** (App Router) + **TypeScript** + **Tailwind CSS 4**
+- **Neon PostgreSQL** عبر **Drizzle ORM** (`@neondatabase/serverless`)
+- جلسات آمنة بـ JWT (`jose`) وكلمات مرور مشفرة (`bcryptjs`)
+- `qrcode` لرموز QR، و`html-to-image` + `jspdf` لتصدير الشهادات
 
+## الأقسام
+| القسم | المسار |
+|---|---|
+| الرئيسية + الإحصائيات الحية + الفيديو الوثائقي | `/` |
+| سجل الإنجاز (4 مجالات / 10 برامج) | `/portfolio` و `/portfolio/[section]` |
+| صفحة النشاط (صور، فيديو، مؤشرات) | `/activities/[id]` |
+| مركز الألعاب، الدخول، لوحة المتصدرين، ملف الطالب | `/games/*` |
+| التحقق من الشهادات | `/verify` |
+| لوحة الإدارة | `/admin` |
+
+## التشغيل محلياً
 ```bash
+cp .env.example .env.local   # ثم عبّئ القيم
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## قاعدة البيانات
+المخطط في `src/db/schema.ts` وملف الترحيل في `drizzle/`. لإنشاء الجداول على قاعدة جديدة:
+```bash
+npx drizzle-kit push
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## إضافة لعبة جديدة
+1. أنشئ `src/games/<slug>/Game.tsx` يستقبل `onFinish({ score, maxScore, durationSec })`.
+2. أضف تعريفها في `src/games/registry.ts`.
+3. أضف المكوّن في `src/games/components.tsx`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+يتولى النظام حفظ النقاط ومنح الشارات ولوحة المتصدرين تلقائياً.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## متغيرات البيئة (Vercel)
+| المتغير | الوصف |
+|---|---|
+| `DATABASE_URL` | رابط اتصال Neon |
+| `SESSION_SECRET` | مفتاح سري طويل لتوقيع الجلسات |
+| `ADMIN_USERNAME` | اسم مستخدم المدير الأول |
+| `ADMIN_PASSWORD` | كلمة مرور المدير الأول |
