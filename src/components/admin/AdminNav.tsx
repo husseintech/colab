@@ -35,7 +35,10 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
   },
   {
     title: "الألعاب",
-    items: [{ href: "/admin/students", label: "حسابات الطلبة", icon: "🎮" }],
+    items: [
+      { href: "/admin/students", label: "حسابات الطلبة", icon: "🎮" },
+      { href: "/admin/rooms", label: "غرف التحدي الجماعي", icon: "🏁" },
+    ],
   },
   {
     title: "أدوات التوثيق",

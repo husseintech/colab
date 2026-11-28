@@ -8,6 +8,7 @@ import {
   date,
   uniqueIndex,
   index,
+  jsonb,
 } from "drizzle-orm/pg-core";
 
 /* ============ الإدارة ============ */
@@ -207,4 +208,61 @@ export const studentBadges = pgTable(
     awardedAt: timestamp("awarded_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("student_badge_unique").on(t.studentId, t.badgeCode)],
+);
+
+/* ============ غرف الألعاب الجماعية المباشرة ============ */
+export type RoomQuestion = { q: string; options: string[]; answer: number; subject: string };
+
+export const gameRooms = pgTable(
+  "game_rooms",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull().unique(), // رمز الدخول (5 أرقام)
+    title: text("title").notNull(),
+    kind: text("kind").notNull().default("race"), // race سباق فردي | teams فرق متنافسة | coop تحدي تعاوني
+    subject: text("subject").notNull().default("mixed"),
+    grade: text("grade").notNull().default(""), // فارغ = كل الصفوف
+    secondsPerQ: integer("seconds_per_q").notNull().default(20),
+    questions: jsonb("questions").$type<RoomQuestion[]>().notNull(),
+    startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+    cancelled: boolean("cancelled").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("game_rooms_start_idx").on(t.startAt)],
+);
+
+export const roomPlayers = pgTable(
+  "room_players",
+  {
+    id: serial("id").primaryKey(),
+    roomId: integer("room_id")
+      .notNull()
+      .references(() => gameRooms.id, { onDelete: "cascade" }),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    team: integer("team").notNull().default(0),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("room_player_unique").on(t.roomId, t.studentId)],
+);
+
+export const roomAnswers = pgTable(
+  "room_answers",
+  {
+    id: serial("id").primaryKey(),
+    roomId: integer("room_id")
+      .notNull()
+      .references(() => gameRooms.id, { onDelete: "cascade" }),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    qIndex: integer("q_index").notNull(),
+    choice: integer("choice").notNull(),
+    correct: boolean("correct").notNull(),
+    points: integer("points").notNull().default(0),
+    answeredMs: integer("answered_ms").notNull().default(0), // زمن الإجابة من بداية السؤال
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("room_answer_unique").on(t.roomId, t.studentId, t.qIndex), index("room_answers_room_idx").on(t.roomId)],
 );

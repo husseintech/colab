@@ -1,5 +1,6 @@
 "use client";
 
+import MediaUploader from "./MediaUploader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { RESOURCES, type Field } from "@/lib/resources";
@@ -24,7 +25,7 @@ function display(f: Field, v: unknown, dyn: Opts, resourceKey: string) {
   if (v === null || v === undefined || v === "") return <span className="text-slate-300">—</span>;
   if (f.type === "boolean") return v ? <span className="chip bg-emerald-100 text-emerald-700">نعم</span> : <span className="chip bg-slate-100 text-slate-500">لا</span>;
   if (f.type === "date") return formatDate(String(v));
-  if (f.type === "lines") return `${(v as string[]).length} رابط`;
+  if (f.type === "lines") return `${(v as string[]).length} ملف`;
   if (f.name === "status" && STATUS_STYLES[resourceKey]?.[String(v)]) {
     const s = STATUS_STYLES[resourceKey][String(v)];
     return <span className={cn("chip", s.cls)}>{s.label}</span>;
@@ -258,6 +259,13 @@ function EditDialog({
                     {f.type === "select" ? fieldOptions(f, dynamicOptions).find((o) => o.value === v)?.label ?? String(v || "—") : String(v || "—")}
                   </div>
                 ) : f.type === "textarea" || f.type === "lines" ? (
+                  <>
+                  {f.media && (
+                    <MediaUploader
+                      kind={f.media}
+                      onUploaded={(urls) => setValues((s) => ({ ...s, [f.name]: [String(s[f.name] ?? "").trim(), ...urls].filter(Boolean).join("\n") }))}
+                    />
+                  )}
                   <textarea
                     className={cn("input min-h-28", f.type === "lines" && "font-mono text-xs")}
                     dir={f.type === "lines" ? "ltr" : undefined}
@@ -265,6 +273,7 @@ function EditDialog({
                     onChange={(e) => set(e.target.value)}
                     required={f.required}
                   />
+                  </>
                 ) : f.type === "select" ? (
                   <select className="input" value={String(v)} onChange={(e) => set(e.target.value)} required={f.required}>
                     {!f.required && !fieldOptions(f, dynamicOptions).some((o) => o.value === "") && <option value="">—</option>}

@@ -18,7 +18,10 @@ export default function StudentsManager() {
   const [rows, setRows] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
-  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [mode, setMode] = useState<"excel" | "single" | "bulk">("excel");
+  const [gradeTab, setGradeTab] = useState<string>("all");
+  const [file, setFile] = useState<File | null>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
   const [form, setForm] = useState({ username: "", fullName: "", grade: "", password: "" });
   const [bulk, setBulk] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -38,7 +41,22 @@ export default function StudentsManager() {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
+    setImportErrors([]);
     setBusy(true);
+    if (mode === "excel") {
+      if (!file) { setBusy(false); return setMsg({ ok: false, text: "اختر ملف Excel أولاً" }); }
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await fetch("/api/admin/students/import", { method: "POST", body: fd });
+      const j = await r.json();
+      setBusy(false);
+      if (!r.ok) return setMsg({ ok: false, text: j.error });
+      setMsg({ ok: true, text: `تم إنشاء ${j.created} حساب${j.skipped ? ` — تم تجاهل ${j.skipped} لأن الرقم المدرسي مستخدم مسبقاً` : ""}` });
+      setImportErrors(j.errors ?? []);
+      setFile(null);
+      load();
+      return;
+    }
     const r = await fetch("/api/admin/students", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -75,24 +93,55 @@ export default function StudentsManager() {
     if (r.ok) setRows((rs) => rs.filter((x) => x.id !== s.id));
   }
 
-  const filtered = useMemo(() => rows.filter((r) => !q || `${r.fullName} ${r.username} ${r.grade}`.includes(q.trim())), [rows, q]);
+  const groups = useMemo(() => {
+    const m = new Map<string, number>();
+    rows.forEach((r) => m.set(r.grade || "—", (m.get(r.grade || "—") ?? 0) + 1));
+    const ordered = [...GRADES, "—"].filter((g) => m.has(g));
+    return ordered.map((g) => ({ grade: g, count: m.get(g) ?? 0 }));
+  }, [rows]);
+  const filtered = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          (gradeTab === "all" || (r.grade || "—") === gradeTab) &&
+          (!q || `${r.fullName} ${r.username} ${r.grade}`.includes(q.trim())),
+      ),
+    [rows, q, gradeTab],
+  );
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-black text-royal-900">🎮 حسابات الطلبة</h1>
+        <h1 className="font-display text-3xl font-black text-royal-900">🎮 حسابات الطلبة ومجموعات الصفوف</h1>
         <p className="mt-1 text-slate-500">أنشئ حسابات الطلبة لمركز الألعاب التعليمية (الرقم المدرسي + كلمة مرور بسيطة).</p>
       </div>
 
       <form onSubmit={create} className="card space-y-4 p-6">
         <div className="flex gap-2">
-          {(["single", "bulk"] as const).map((m) => (
+          {(["excel", "single", "bulk"] as const).map((m) => (
             <button type="button" key={m} onClick={() => setMode(m)} className={cn("rounded-lg px-4 py-2 text-sm font-bold", mode === m ? "bg-royal-700 text-white" : "bg-slate-100")}>
-              {m === "single" ? "طالب واحد" : "إضافة جماعية"}
+              {m === "excel" ? "📥 رفع ملف Excel" : m === "single" ? "طالب واحد" : "لصق نصي"}
             </button>
           ))}
         </div>
-        {mode === "single" ? (
+        {mode === "excel" ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-royal-50 p-4">
+              <span className="text-3xl">📄</span>
+              <div className="flex-1 text-sm leading-7">
+                <b>الخطوة 1:</b> نزّل النموذج وعبّئه (الرقم المدرسي، اسم الطالب، الصف، كلمة المرور). <b>الخطوة 2:</b> ارفع الملف المعبأ دفعة واحدة.
+              </div>
+              <a className="btn-gold" href="/api/admin/students/template">⬇ تنزيل النموذج</a>
+            </div>
+            <input
+              type="file"
+              accept=".xlsx"
+              className="input"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            <p className="text-xs text-slate-400">صيغة xlsx فقط، حتى 1000 طالب في الرفعة. كلمة المرور اختيارية (الافتراضي = الرقم المدرسي).</p>
+          </div>
+        ) : mode === "single" ? (
           <div className="grid gap-4 md:grid-cols-4">
             <div>
               <label className="label">الرقم المدرسي *</label>
@@ -128,12 +177,27 @@ export default function StudentsManager() {
           </div>
         )}
         {msg && <p className={cn("rounded-xl p-3 text-sm font-semibold", msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>{msg.text}</p>}
-        <button className="btn-primary" disabled={busy}>{busy ? "جارٍ الإنشاء..." : "إنشاء الحسابات"}</button>
+        {importErrors.length > 0 && (
+          <ul className="list-disc space-y-1 rounded-xl bg-amber-50 p-3 pr-8 text-sm text-amber-800">
+            {importErrors.map((e, i) => <li key={i}>{e}</li>)}
+          </ul>
+        )}
+        <button className="btn-primary" disabled={busy}>{busy ? "جارٍ الإنشاء..." : mode === "excel" ? "رفع واستيراد الطلبة" : "إنشاء الحسابات"}</button>
       </form>
 
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-xl font-extrabold text-royal-900">الطلبة ({rows.length})</h2>
         <input className="input w-64" placeholder="بحث بالاسم أو الرقم..." value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => setGradeTab("all")} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", gradeTab === "all" ? "bg-royal-700 text-white" : "bg-white ring-1 ring-slate-200")}>
+          الكل ({rows.length})
+        </button>
+        {groups.map((g) => (
+          <button key={g.grade} onClick={() => setGradeTab(g.grade)} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", gradeTab === g.grade ? "bg-emerald-600 text-white" : "bg-white ring-1 ring-slate-200")}>
+            {g.grade === "—" ? "بلا صف" : `الصف ${g.grade}`} ({g.count})
+          </button>
+        ))}
       </div>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[700px] text-sm">

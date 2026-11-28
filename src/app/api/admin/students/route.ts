@@ -1,6 +1,6 @@
 import { desc, sql, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { hashPassword } from "@/lib/auth";
+import { insertStudents } from "@/lib/students";
 import { ok, fail, readJson, requireAdmin, str } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -63,18 +63,6 @@ export async function POST(req: Request) {
     if (r.password.length < 4) return fail(`كلمة مرور الطالب ${r.fullName} قصيرة (4 أحرف على الأقل)`);
   }
 
-  const values = await Promise.all(
-    input.map(async (r) => ({
-      username: r.username.toLowerCase(),
-      fullName: r.fullName,
-      grade: r.grade,
-      passwordHash: await hashPassword(r.password),
-    })),
-  );
-  const created = await getDb()
-    .insert(schema.students)
-    .values(values)
-    .onConflictDoNothing({ target: schema.students.username })
-    .returning({ id: schema.students.id, username: schema.students.username });
-  return ok({ created: created.length, skipped: values.length - created.length }, 201);
+  const result = await insertStudents(input);
+  return ok(result, 201);
 }

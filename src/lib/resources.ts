@@ -21,6 +21,7 @@ export type Field = {
   help?: string;
   readOnly?: boolean;
   wide?: boolean;
+  media?: "image" | "video"; // يضيف زر رفع ملفات
 };
 
 export type Resource = {
@@ -56,8 +57,8 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "participantsCount", label: "عدد المشاركين", type: "number", list: true },
       { name: "description", label: "وصف النشاط", type: "textarea", wide: true },
       { name: "indicators", label: "مؤشرات الإنجاز (سطر لكل مؤشر)", type: "textarea", wide: true },
-      { name: "imageUrls", label: "روابط الصور (رابط في كل سطر)", type: "lines", wide: true, help: "يدعم روابط جوجل درايف والروابط المباشرة" },
-      { name: "videoUrls", label: "روابط الفيديو (رابط في كل سطر)", type: "lines", wide: true, help: "يوتيوب، جوجل درايف، فيسبوك، أو رابط مباشر" },
+      { name: "imageUrls", label: "الصور", type: "lines", media: "image", wide: true, help: "ارفع الصور من جهازك، أو الصق روابط (رابط في كل سطر)." },
+      { name: "videoUrls", label: "الفيديوهات", type: "lines", media: "video", wide: true, help: "ارفع فيديو (mp4/webm حتى 300 ميغابايت)، أو الصق رابط يوتيوب/فيسبوك." },
       { name: "published", label: "منشور للعامة", type: "boolean", list: true },
     ],
   },
