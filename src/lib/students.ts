@@ -2,6 +2,7 @@ import "server-only";
 import { getDb, schema } from "@/db";
 import { hashPassword } from "./auth";
 import { GRADES } from "./site";
+import { normUsername } from "./normalize";
 
 export type StudentInput = { username: string; fullName: string; grade: string; password: string };
 
@@ -10,7 +11,7 @@ export async function insertStudents(input: StudentInput[]) {
   if (!input.length) return { created: 0, skipped: 0 };
   const values = await Promise.all(
     input.map(async (r) => ({
-      username: r.username.toLowerCase(),
+      username: normUsername(r.username),
       fullName: r.fullName,
       grade: r.grade,
       passwordHash: await hashPassword(r.password),

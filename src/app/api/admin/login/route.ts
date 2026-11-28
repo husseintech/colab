@@ -2,13 +2,14 @@ import { eq, count } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { checkPassword, createAdminSession, hashPassword } from "@/lib/auth";
 import { ok, fail, readJson, str } from "@/lib/api";
+import { normUsername, passwordCandidates } from "@/lib/normalize";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const body = await readJson(req);
-  const username = str(body?.username, 100).toLowerCase();
-  const password = str(body?.password, 200);
+  const username = normUsername(str(body?.username, 100));
+  const password = typeof body?.password === "string" ? body.password.slice(0, 200) : "";
   if (!username || !password) return fail("أدخل اسم المستخدم وكلمة المرور");
 
   const db = getDb();
@@ -27,7 +28,9 @@ export async function POST(req: Request) {
     }
   }
 
-  if (!admin || !(await checkPassword(password, admin.passwordHash))) {
+  let valid = false;
+  if (admin) for (const c of passwordCandidates(password)) if (await checkPassword(c, admin.passwordHash)) { valid = true; break; }
+  if (!admin || !valid) {
     return fail("بيانات الدخول غير صحيحة", 401);
   }
   await createAdminSession({ id: admin.id, username: admin.username, name: admin.fullName });

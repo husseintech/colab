@@ -12,6 +12,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     items: [
       { href: "/admin", label: "لوحة المعلومات", icon: "📊" },
       { href: "/admin/settings", label: "إعدادات الموقع والفيديو", icon: "⚙️" },
+      { href: "/admin/admins", label: "حسابات الإدارة", icon: "🔐" },
     ],
   },
   {
