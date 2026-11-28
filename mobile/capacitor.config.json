@@ -1,0 +1,12 @@
+{
+  "appId": "ps.mansour.taawun",
+  "appName": "قيمة التعاون",
+  "webDir": "www",
+  "server": {
+    "url": "https://colab-delta-ten.vercel.app/?source=app",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": ["colab-delta-ten.vercel.app"]
+  },
+  "android": { "backgroundColor": "#23369f", "allowMixedContent": false }
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
   title: {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
   },
   description: `منصة توثيق مبادرة «${SITE.name}» في ${SITE.school} — ${SITE.directorate}، ضمن برنامج تعزيز القيم ${SITE.year}.`,
   applicationName: SITE.name,
+  appleWebApp: { capable: true, title: "قيمة التعاون", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

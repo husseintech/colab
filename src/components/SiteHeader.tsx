@@ -14,6 +14,7 @@ const NAV = [
   { href: "/portfolio/partnership-survey", label: "الاستفتاء" },
   { href: "/games", label: "الألعاب التعليمية" },
   { href: "/portfolio/honor-board", label: "فرسان التعاون" },
+  { href: "/app", label: "📲 حمّل التطبيق" },
 ];
 
 export default function SiteHeader() {

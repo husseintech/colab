@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">قيمة التعاون</string>
+    <string name="title_activity_main">قيمة التعاون</string>
+    <string name="package_name">ps.mansour.taawun</string>
+    <string name="custom_url_scheme">ps.mansour.taawun</string>
+</resources>
