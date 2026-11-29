@@ -80,7 +80,11 @@ export default async function AdminHome() {
         <h2 className="font-display text-xl font-extrabold text-royal-900">⚡ إجراءات سريعة</h2>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/admin/r/activities?new=1" className="btn-primary">+ توثيق نشاط جديد</Link>
-          <Link href="/admin/certificates" className="btn-gold">📜 إصدار شهادة</Link>
+          <Link href="/admin/magazine" className="btn-gold">📖 تصميم مجلة الإنجاز</Link>
+          <Link href="/admin/reports" className="btn-ghost">🖨️ تقارير الأنشطة</Link>
+          <Link href="/admin/documents" className="btn-ghost">📎 رفع ملف الخطة والملفات</Link>
+          <a href="/gallery" target="_blank" className="btn-ghost">🎞️ معرض الإنجاز (رابط الرقابة)</a>
+          <Link href="/admin/certificates" className="btn-ghost">📜 إصدار شهادة</Link>
           <Link href="/admin/qr" className="btn-ghost">🔳 طباعة رموز QR</Link>
           <Link href="/admin/students" className="btn-ghost">🎮 إضافة طلبة</Link>
           <Link href="/admin/r/honor?new=1" className="btn-ghost">🏆 إضافة فارس الأسبوع</Link>

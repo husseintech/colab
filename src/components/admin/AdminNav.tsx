@@ -24,6 +24,14 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     ],
   },
   {
+    title: "التقارير والمطبوعات",
+    items: [
+      { href: "/admin/magazine", label: "مجلة الإنجاز", icon: "📖" },
+      { href: "/admin/reports", label: "تقارير الأنشطة", icon: "🖨️" },
+      { href: "/admin/documents", label: "الملفات الخارجية", icon: "📎" },
+    ],
+  },
+  {
     title: "المشاركة والطلبات",
     items: [
       { href: "/admin/survey", label: "نتائج الاستبانة", icon: "📈" },

@@ -61,7 +61,7 @@ export default function Certificate({ data, qr }: { data: CertData; qr?: string 
 
       {/* علامة مائية */}
       <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", opacity: 0.05 }}>
-        <Logo className="h-[460px] w-[460px]" />
+        <Logo large className="h-[460px] w-[460px]" />
       </div>
 
       <div style={{ position: "relative", padding: "64px 96px 0", textAlign: "center" }}>
@@ -72,7 +72,7 @@ export default function Certificate({ data, qr }: { data: CertData; qr?: string 
             <div>{SITE.ministry}</div>
             <div>{SITE.directorate}</div>
           </div>
-          <Logo className="h-24 w-24" />
+          <Logo large className="h-24 w-24" />
           <div style={{ textAlign: "left" }}>
             <div>{SITE.school}</div>
             <div>مبادرة «{SITE.name}»</div>

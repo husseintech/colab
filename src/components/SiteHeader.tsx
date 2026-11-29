@@ -10,6 +10,7 @@ import Logo from "./Logo";
 const NAV = [
   { href: "/", label: "الرئيسية" },
   { href: "/portfolio", label: "سجل الإنجاز" },
+  { href: "/gallery", label: "معرض الإنجاز" },
   { href: "/portfolio/taawun-portal", label: "الخطة الإجرائية" },
   { href: "/portfolio/partnership-survey", label: "الاستفتاء" },
   { href: "/games", label: "الألعاب التعليمية" },

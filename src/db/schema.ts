@@ -266,3 +266,23 @@ export const roomAnswers = pgTable(
   },
   (t) => [uniqueIndex("room_answer_unique").on(t.roomId, t.studentId, t.qIndex), index("room_answers_room_idx").on(t.roomId)],
 );
+
+/* ============ الملفات الخارجية (الخطة، تقارير، وثائق) — تدخل في المجلة ومعرض الإنجاز ============ */
+export const documents = pgTable(
+  "documents",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    kind: text("kind").notNull().default("other"), // plan | report | attendance | letter | image | other
+    url: text("url").notNull(),
+    mimeType: text("mime_type").notNull().default(""),
+    sizeBytes: integer("size_bytes").notNull().default(0),
+    activityId: integer("activity_id").references(() => activities.id, { onDelete: "set null" }),
+    placement: text("placement").notNull().default("appendix"), // after_intro | activity | appendix | none
+    isPublic: boolean("is_public").notNull().default(false), // يظهر في معرض الإنجاز للرقابة
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("documents_activity_idx").on(t.activityId)],
+);

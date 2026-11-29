@@ -154,3 +154,58 @@ body {
     background: white;
   }
 }
+
+/* ============ صفحات الطباعة A4 (تقارير الأنشطة ومجلة الإنجاز) ============ */
+@page sheet {
+  size: A4;
+  margin: 0;
+}
+.print-root {
+  background: #d9dde6;
+  padding: 72px 0 24px;
+  min-height: 100vh;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet {
+  page: sheet;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 12mm;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.18);
+  break-after: page;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet-fixed {
+  height: 297mm;
+}
+.sheet img {
+  break-inside: avoid;
+}
+.avoid-break {
+  break-inside: avoid;
+}
+.qr-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media print {
+  .print-root {
+    background: none;
+    padding: 0;
+  }
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

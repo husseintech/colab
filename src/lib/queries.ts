@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, count, countDistinct, desc, eq, sql, sum } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { ensureDocumentsTable } from "./documents-server";
 
 export const SETTING_KEYS = [
   "documentary_url",
@@ -9,6 +10,10 @@ export const SETTING_KEYS = [
   "intro_text",
   "goals",
   "survey_open",
+  "magazine_title",
+  "magazine_subtitle",
+  "magazine_intro",
+  "magazine_closing",
 ] as const;
 
 export const DEFAULT_SETTINGS: Record<(typeof SETTING_KEYS)[number], string> = {
@@ -27,6 +32,11 @@ export const DEFAULT_SETTINGS: Record<(typeof SETTING_KEYS)[number], string> = {
     "توثيق الإنجاز بأدوات رقمية حديثة وشفافة.",
   ].join("\n"),
   survey_open: "true",
+  magazine_title: "مجلة إنجازات مبادرة قيمة التعاون",
+  magazine_subtitle: "توثيق شامل لأنشطة المبادرة وبرامجها في مجالات التخطيط والتحصيل الدراسي والعلاقات الاجتماعية والبيئة المدرسية",
+  magazine_intro:
+    "بسم الله الرحمن الرحيم\nيسعدنا أن نضع بين أيديكم هذا العدد الذي يوثّق مسيرة مبادرة «قيمة التعاون داخل المدارس» في مدرستنا، وما حملته من أنشطة وبرامج شارك فيها الطلبة والمعلمون وأولياء الأمور والمجتمع المحلي بروح الفريق الواحد.\nلقد آمنّا منذ البداية بأن التعاون ليس شعاراً يُرفع، بل سلوك يُمارس كل يوم في الصف والساحة والبيت والحي. وتأتي هذه المجلة شاهداً على ما تحقق، وحافزاً لمواصلة العطاء.\nونتقدم بالشكر لكل من أسهم في إنجاح المبادرة، سائلين الله أن يوفقنا جميعاً لخدمة أبنائنا الطلبة ووطننا الحبيب.",
+  magazine_closing: "معاً نبني مدرسة متعاونة… ومجتمعاً متماسكاً",
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;
@@ -202,4 +212,46 @@ export async function getStudentProfile(studentId: number) {
       .groupBy(g.gameSlug),
   ]);
   return { totals, badges, recent, perGame };
+}
+
+/* ============ الملفات الخارجية ============ */
+export async function getDocuments(opts: { publicOnly?: boolean } = {}) {
+  await ensureDocumentsTable();
+  const d = schema.documents;
+  return getDb()
+    .select()
+    .from(d)
+    .where(opts.publicOnly ? eq(d.isPublic, true) : undefined)
+    .orderBy(asc(d.sortOrder), desc(d.id));
+}
+
+export async function getActivityDocuments(activityId: number, publicOnly = true) {
+  await ensureDocumentsTable();
+  const d = schema.documents;
+  return getDb()
+    .select()
+    .from(d)
+    .where(publicOnly ? and(eq(d.activityId, activityId), eq(d.isPublic, true)) : eq(d.activityId, activityId))
+    .orderBy(asc(d.sortOrder), asc(d.id));
+}
+
+/** الأنشطة المنشورة مرتبة حسب ترتيب المجالات والأقسام في الخطة ثم التاريخ */
+export async function getActivitiesForPrint(ids?: number[]) {
+  const a = schema.activities;
+  const rows = await getDb()
+    .select()
+    .from(a)
+    .where(eq(a.published, true))
+    .orderBy(asc(a.activityDate), asc(a.id));
+  return ids?.length ? rows.filter((r) => ids.includes(r.id)) : rows;
+}
+
+export async function getPlanProgress() {
+  const rows = await getDb()
+    .select({ status: schema.planItems.status, n: count() })
+    .from(schema.planItems)
+    .groupBy(schema.planItems.status);
+  const by = Object.fromEntries(rows.map((r) => [r.status, r.n])) as Record<string, number>;
+  const total = rows.reduce((s, r) => s + r.n, 0);
+  return { total, done: by.done ?? 0, inProgress: by.in_progress ?? 0, planned: by.planned ?? 0 };
 }

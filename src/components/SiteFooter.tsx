@@ -36,6 +36,7 @@ export default function SiteFooter() {
         <div>
           <h3 className="mb-3 font-bold text-white">روابط سريعة</h3>
           <ul className="space-y-1.5 text-sm">
+            <li><Link href="/gallery" className="hover:text-gold-300">🎞️ معرض الإنجاز بالصور والفيديو</Link></li>
             <li><Link href="/games" className="hover:text-gold-300">🎮 الألعاب التعليمية</Link></li>
             <li><Link href="/games/leaderboard" className="hover:text-gold-300">🏅 لوحة المتصدرين</Link></li>
             <li><Link href="/portfolio/shura-platform" className="hover:text-gold-300">💬 منبر الشورى الطلابي</Link></li>

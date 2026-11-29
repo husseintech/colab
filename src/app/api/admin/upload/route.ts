@@ -14,7 +14,18 @@ export async function POST(req: Request) {
       onBeforeGenerateToken: async () => {
         if (!(await getAdmin())) throw new Error("غير مصرح");
         return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"],
+          allowedContentTypes: [
+            "image/jpeg", "image/png", "image/webp", "image/gif",
+            "video/mp4", "video/webm", "video/quicktime",
+            // ملفات خارجية: الخطة والتقارير والوثائق
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-powerpoint",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          ],
           maximumSizeInBytes: 300 * 1024 * 1024,
           addRandomSuffix: true,
         };

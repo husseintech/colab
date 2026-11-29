@@ -1,5 +1,5 @@
 // خدمة عمل بسيطة: تخزّن الأيقونات والخطوط والملفات الثابتة، وتعرض صفحة بديلة دون إنترنت.
-const CACHE = "colab-v1";
+const CACHE = "colab-v2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (e) => {

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getActivity } from "@/lib/queries";
+import { getActivity, getActivityDocuments } from "@/lib/queries";
+import { qrSvg, siteOrigin } from "@/lib/print";
+import { DOC_KINDS, DOC_TYPE_ICON, docType } from "@/lib/documents";
 import { DOMAINS, SECTION_MAP, type DomainKey, type SectionKey } from "@/lib/site";
 import { formatDate, lines } from "@/lib/utils";
 import PageHero from "@/components/PageHero";
@@ -30,6 +32,8 @@ export default async function ActivityPage({ params }: Props) {
   const domain = DOMAINS[a.domain as DomainKey];
   const section = SECTION_MAP[a.section as SectionKey];
   const indicators = lines(a.indicators);
+  const [origin, docs] = await Promise.all([siteOrigin(), getActivityDocuments(a.id)]);
+  const qr = await qrSvg(`${origin}/activities/${a.id}`);
 
   return (
     <>
@@ -75,6 +79,30 @@ export default async function ActivityPage({ params }: Props) {
           )}
         </div>
         <aside className="space-y-6">
+          <div className="card p-6 text-center">
+            <div className="qr-svg mx-auto h-40 w-40" dangerouslySetInnerHTML={{ __html: qr }} />
+            <p className="mt-3 text-sm text-slate-500">رمز QR الخاص بهذا النشاط</p>
+            <a href={`/report/activity/${a.id}`} target="_blank" className="btn-primary mt-4 w-full">🖨️ التقرير القابل للطباعة</a>
+          </div>
+          {docs.length > 0 && (
+            <div className="card p-6">
+              <h2 className="mb-3 font-display text-xl font-extrabold text-royal-900">📎 ملفات مرفقة</h2>
+              <ul className="space-y-2">
+                {docs.map((d) => (
+                  <li key={d.id}>
+                    <a href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm hover:bg-royal-50">
+                      <span className="text-xl">{DOC_TYPE_ICON[docType(d.mimeType, d.url)]}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold text-royal-900">{d.title}</span>
+                        <span className="text-xs text-slate-500">{DOC_KINDS[d.kind]?.label}</span>
+                      </span>
+                      <span className="text-royal-600">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="card p-6">
             <h2 className="mb-4 font-display text-xl font-extrabold text-royal-900">✅ مؤشرات الإنجاز</h2>
             {indicators.length ? (

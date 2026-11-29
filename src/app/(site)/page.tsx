@@ -44,7 +44,7 @@ export default async function HomePage() {
           </div>
           <div className="md:col-span-2">
             <div className="animate-float mx-auto max-w-sm rounded-3xl bg-white/10 p-8 text-center ring-1 ring-white/20 backdrop-blur">
-              <Logo className="mx-auto h-32 w-32 drop-shadow-xl" />
+              <Logo large className="mx-auto h-32 w-32 drop-shadow-xl" />
               <div className="mt-4 font-display text-2xl font-extrabold">{SITE.school}</div>
               <div className="mt-1 text-royal-200">{SITE.directorate}</div>
               <div className="mx-auto my-4 h-px w-24 bg-gold-300/60" />

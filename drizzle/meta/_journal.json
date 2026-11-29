@@ -15,6 +15,13 @@
       "when": 1795871095457,
       "tag": "0001_silky_nicolaos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795961699152,
+      "tag": "0002_documents",
+      "breakpoints": true
     }
   ]
 }
