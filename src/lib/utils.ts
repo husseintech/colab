@@ -51,3 +51,13 @@ export function randomCode(len = 8) {
   for (const v of arr) out += chars[v % chars.length];
   return out;
 }
+
+/** صورة مصغرة لفيديو (يوتيوب / جوجل درايف)، أو "" إن تعذر — ويُستخدم عندها غلاف النشاط */
+export function videoThumb(url: string) {
+  const u = url.trim();
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg`;
+  const gd = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (gd) return `https://drive.google.com/thumbnail?id=${gd[1]}&sz=w640`;
+  return "";
+}

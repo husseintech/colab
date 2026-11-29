@@ -1,6 +1,6 @@
 import { SITE } from "@/lib/site";
 
-/** الترويسة الرسمية: العربية يميناً، الإنجليزية يساراً، والشعار في الوسط */
+/** الترويسة الرسمية للتقارير: العربية يميناً، الإنجليزية يساراً، وشعار دولة فلسطين في الوسط */
 export default function OfficialHeader({ subtitle }: { subtitle?: string }) {
   return (
     <div className="px-[14mm] pt-[8mm]">
@@ -12,7 +12,7 @@ export default function OfficialHeader({ subtitle }: { subtitle?: string }) {
           <div>{SITE.school}</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-256.webp" alt="" className="h-[21mm] w-[21mm] rounded-full" />
+        <img src="/brand/palestine-emblem.webp" alt="شعار دولة فلسطين" className="h-[23mm] w-auto object-contain" />
         <div dir="ltr" className="text-left text-[10px] font-bold leading-[1.8] text-royal-950" style={{ fontFamily: "Arial, sans-serif" }}>
           <div>State of Palestine</div>
           <div>Ministry of Education &amp; Higher Education</div>

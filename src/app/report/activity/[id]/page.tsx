@@ -9,7 +9,7 @@ import { reportNo } from "@/components/print/theme";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ images?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ images?: string; embed?: string }> };
 
 async function load(params: Props["params"]) {
   const id = parseInt((await params).id, 10);
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ActivityReport({ params, searchParams }: Props) {
   const a = await load(params);
   if (!a) notFound();
-  const { images } = await searchParams;
+  const { images, embed } = await searchParams;
   const maxImages = Math.min(6, Math.max(0, parseInt(images ?? "4", 10) || 0));
   const admin = await getAdmin();
   const [origin, docs] = await Promise.all([siteOrigin(), getActivityDocuments(a.id, !admin)]);
@@ -36,8 +36,8 @@ export default async function ActivityReport({ params, searchParams }: Props) {
   const qr = await qrSvg(url);
 
   return (
-    <div className="print-root">
-      <PrintToolbar title={`تقرير النشاط: ${a.title}`} back={`/activities/${a.id}`} />
+    <div className={embed ? "print-root print-embed" : "print-root"}>
+      {!embed && <PrintToolbar title={`تقرير النشاط: ${a.title}`} back={`/gallery/${a.id}`} />}
       <ActivitySheet a={a} qr={qr} url={url} maxImages={maxImages} docs={docs} pageLabel={reportNo(a.id, a.activityDate)} />
     </div>
   );

@@ -83,6 +83,7 @@ export default async function ActivityPage({ params }: Props) {
             <div className="qr-svg mx-auto h-40 w-40" dangerouslySetInnerHTML={{ __html: qr }} />
             <p className="mt-3 text-sm text-slate-500">رمز QR الخاص بهذا النشاط</p>
             <a href={`/report/activity/${a.id}`} target="_blank" className="btn-primary mt-4 w-full">🖨️ التقرير القابل للطباعة</a>
+            <a href={`/gallery/${a.id}`} className="btn-ghost mt-2 w-full">📁 ألبوم النشاط في معرض الإنجاز</a>
           </div>
           {docs.length > 0 && (
             <div className="card p-6">
