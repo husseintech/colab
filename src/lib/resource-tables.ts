@@ -63,8 +63,14 @@ export function sanitize(res: Resource, body: Record<string, unknown>, partial: 
     }
     if (f.required && (out[f.name] === "" || out[f.name] == null)) errors.push(`الحقل «${f.label}» مطلوب`);
   }
-  // ضبط المجال تلقائياً حسب القسم في الأنشطة
-  if (res.key === "activities" && typeof out.section === "string" && isSectionKey(out.section)) {
+  // المجال يُقترح تلقائياً حسب القسم، لكن اختيار المستخدم يُحترم.
+  // لا نضبطه من القسم إلا إذا لم يُرسَل مجال أصلاً.
+  if (
+    res.key === "activities" &&
+    typeof out.section === "string" &&
+    isSectionKey(out.section) &&
+    (out.domain === undefined || out.domain === "" || out.domain == null)
+  ) {
     out.domain = SECTION_MAP[out.section].domain;
   }
   return { values: out, errors };

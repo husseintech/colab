@@ -27,5 +27,5 @@ export async function qrSvg(url: string, dark = "#121a3d") {
 export function printImg(src: string, w = 640) {
   const u = toImageUrl(src);
   if (!/^https?:\/\//.test(u)) return u;
-  return `/_next/image?url=${encodeURIComponent(u)}&w=${w}&q=70`;
+  return `/_next/image?url=${encodeURIComponent(u)}&w=${w}&q=75`; // Next 16 يقبل افتراضياً الجودة 75 فقط
 }

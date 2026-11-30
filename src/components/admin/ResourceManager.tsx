@@ -4,7 +4,7 @@ import MediaUploader from "./MediaUploader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { RESOURCES, type Field } from "@/lib/resources";
-import { REQUEST_STATUS, PLAN_STATUS, SHURA_STATUS } from "@/lib/site";
+import { REQUEST_STATUS, PLAN_STATUS, SHURA_STATUS, SECTION_MAP, isSectionKey } from "@/lib/site";
 import { cn, formatDate } from "@/lib/utils";
 
 type Row = Record<string, unknown> & { id: number };
@@ -246,7 +246,15 @@ function EditDialog({
         <div className="grid gap-4 p-5 md:grid-cols-2">
           {res.fields.map((f) => {
             const v = values[f.name];
-            const set = (nv: string | boolean) => setValues((s) => ({ ...s, [f.name]: nv }));
+            const set = (nv: string | boolean) =>
+              setValues((s) => {
+                const next = { ...s, [f.name]: nv };
+                // عند تغيير القسم في الأنشطة نقترح مجاله تلقائياً (ويبقى قابلاً للتغيير يدوياً)
+                if (resourceKey === "activities" && f.name === "section" && typeof nv === "string" && isSectionKey(nv)) {
+                  next.domain = SECTION_MAP[nv].domain;
+                }
+                return next;
+              });
             return (
               <div key={f.name} className={cn((f.wide || f.type === "textarea" || f.type === "lines") && "md:col-span-2")}>
                 {f.type !== "boolean" && (

@@ -52,7 +52,7 @@ export const RESOURCES: Record<string, Resource> = {
     fields: [
       { name: "title", label: "عنوان النشاط", type: "text", required: true, list: true, wide: true },
       { name: "section", label: "القسم", type: "select", options: sectionOptions, required: true, list: true },
-      { name: "domain", label: "المجال", type: "select", options: domainOptions, required: true, help: "يُضبط تلقائياً حسب القسم" },
+      { name: "domain", label: "المجال", type: "select", options: domainOptions, required: true, help: "يُقترح تلقائياً حسب القسم ويمكنك تغييره" },
       { name: "activityDate", label: "تاريخ التنفيذ", type: "date", list: true },
       { name: "participantsCount", label: "عدد المشاركين", type: "number", list: true },
       { name: "description", label: "وصف النشاط", type: "textarea", wide: true },
