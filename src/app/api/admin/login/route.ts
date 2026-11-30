@@ -28,6 +28,25 @@ export async function POST(req: Request) {
     }
   }
 
+  // استعادة الدخول عند نسيان كلمة المرور:
+  // إن وُضع المتغير ADMIN_RESET_PASSWORD في Vercel، فالدخول باسم ADMIN_USERNAME وبهذه الكلمة
+  // يعيد تعيين كلمة مرور الحساب إليها (ويُنشئ الحساب إن لم يوجد). احذف المتغير بعد الدخول.
+  const resetUser = (process.env.ADMIN_USERNAME ?? "").trim().toLowerCase();
+  const resetPass = process.env.ADMIN_RESET_PASSWORD ?? "";
+  if (resetUser && resetPass.length >= 6 && username === resetUser && passwordCandidates(password).includes(resetPass)) {
+    const passwordHash = await hashPassword(resetPass);
+    if (admin) {
+      [admin] = await db.update(schema.admins).set({ passwordHash }).where(eq(schema.admins.id, admin.id)).returning();
+    } else {
+      [admin] = await db
+        .insert(schema.admins)
+        .values({ username: resetUser, passwordHash, fullName: "إدارة المدرسة" })
+        .returning();
+    }
+    await createAdminSession({ id: admin.id, username: admin.username, name: admin.fullName });
+    return ok({ ok: true, name: admin.fullName });
+  }
+
   let valid = false;
   if (admin) for (const c of passwordCandidates(password)) if (await checkPassword(c, admin.passwordHash)) { valid = true; break; }
   if (!admin || !valid) {
