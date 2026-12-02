@@ -1,6 +1,7 @@
 "use client";
 
 import MediaUploader from "./MediaUploader";
+import MediaList from "./MediaList";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { RESOURCES, type Field } from "@/lib/resources";
@@ -274,6 +275,7 @@ function EditDialog({
                       onUploaded={(urls) => setValues((s) => ({ ...s, [f.name]: [String(s[f.name] ?? "").trim(), ...urls].filter(Boolean).join("\n") }))}
                     />
                   )}
+                  {f.media && <MediaList kind={f.media} value={String(v)} onChange={set} />}
                   <textarea
                     className={cn("input min-h-28", f.type === "lines" && "font-mono text-xs")}
                     dir={f.type === "lines" ? "ltr" : undefined}
