@@ -74,6 +74,24 @@ function Braille() {
   );
 }
 
+/** ماذا يفعل الطالب في كل تجربة */
+export const HOWTO: Record<SimKind, string> = {
+  pulley: "اضغطوا على عدد الحبال واحداً بعد الآخر، وقارنوا القوة اللازمة وطول الحبل المسحوب.",
+  bike: "اضغطوا «حرّك الدواسة دورة» عدة مرات، وعدّوا دورات العجل الخلفي.",
+  broom: "حرّكوا الشريط لزيادة عدد اللفات، وراقبوا قوة السحب.",
+  dimmer: "حرّكوا شريط المقاومة المتغيرة يميناً ويساراً، وراقبوا ضوء LED وقيمة التيار.",
+  sensor: "اضغطوا زر لمس السلكين ثم ارفعوا الإصبع، وراقبوا LED.",
+  switch: "أغلقوا المفتاح ثم افتحوه، وراقبوا المصباح والرقم الظاهر.",
+  bits: "اضغطوا على أي دارة لتشغيلها (1) أو إطفائها (0). تقاسموا الدارات الثماني وكوّنوا الحرف المطلوب.",
+  bytes: "اكتبوا رقماً، واختاروا وحدته، واقرؤوا قيمته بالبايت والبت.",
+  ports: "تأملوا الأجهزة، وتشاوروا: أي منفذ يحتاجه كل جهاز؟",
+  password: "اكتبوا كلمة تجريبية، واجعلوا كل علامات القوة خضراء.",
+  thermo: "اختاروا مكان الميزان (شمس، ثلاجة، ظل)، وراقبوا ارتفاع السائل في الشفاطة.",
+  pressure: "اختاروا حالة الجسم، وسجلوا القراءة في كل مرة ثم قارنوا.",
+  sugar: "اقرؤوا المعدل المذكور في الكتاب، وقارنوه بالقراءات التي صنفتموها.",
+  braille: "اكتبوا اسمكم بالأحرف الإنجليزية، وتأملوا نقاط بريل لكل حرف.",
+};
+
 export default function Sim({ sim, get, set }: P) {
   if (sim === "bytes") return <Bytes />;
   if (sim === "password") return <Password />;
@@ -96,18 +114,6 @@ export default function Sim({ sim, get, set }: P) {
         <Slider label="عدد اللفات" min={1} max={6} value={n} onCommit={(v) => set("x:loops", v)} />
         <p className="text-5xl">🧹 {"〰️".repeat(n)} 🧹</p>
         <p className="font-black text-royal-800">قوة السحب اللازمة تقريباً: {Math.round(100 / (2 * n))}% من قوة الزميلين</p>
-      </div>
-    );
-  }
-  if (sim === "bike") {
-    const v = get("x:speed", 0);
-    return (
-      <div className="space-y-3 text-center">
-        <Slider label="دورات الدواسة" min={0} max={10} value={v} onCommit={(x) => set("x:speed", x)} />
-        <div className="flex items-center justify-center gap-4 text-6xl" dir="ltr">
-          <span className={v ? "animate-spin" : ""} style={{ animationDuration: `${12 / (v * 2 || 1)}s` }}>🛞</span><span className="text-3xl">⛓️⛓️</span><span className={v ? "animate-spin" : ""} style={{ animationDuration: `${12 / (v || 1)}s` }}>⚙️</span>
-        </div>
-        <p className="font-black text-royal-800">مسنن أمامي 40 سناً وخلفي 20 سناً: {v} دورات للدواسة = {v * 2} دورة للعجل الخلفي</p>
       </div>
     );
   }
@@ -181,6 +187,7 @@ export default function Sim({ sim, get, set }: P) {
       </div>
     );
   }
+  if (sim === "bike") return null; // لها طاولة تركيب خاصة
   if (sim === "ports") return <p className="text-center text-6xl">🖥️🔌🖱️⌨️🔊</p>;
   return <p className="text-center font-bold text-royal-800">المعدل المذكور في الكتاب: 70 – 110 ملغم%. التشخيص من اختصاص الطبيب.</p>;
 }
