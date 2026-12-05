@@ -18,6 +18,14 @@ export default function LabActivity({ code, id }: { code: string; id: string }) 
   const [zoom, setZoom] = useState<number | null>(null);
   if (!state) return <Guard error={error} />;
 
+  if (state.hidden.includes(a.id))
+    return (
+      <div className="card mx-auto max-w-md p-8 text-center">
+        <p className="font-bold text-royal-900">هذا النشاط غير متاح حالياً.</p>
+        <Link href={`/games/lab/${code}`} className="btn-primary mt-4">→ أنشطة المختبر</Link>
+      </div>
+    );
+
   const p = progress(a, state.entries);
   const entry = (key: string) => state.entries.find((e) => e.activity === a.id && e.key === key);
   const nameOf = (sid: number) => shortName(state.members.find((m) => m.id === sid)?.name ?? "زميل");
@@ -27,7 +35,7 @@ export default function LabActivity({ code, id }: { code: string; id: string }) 
   const current = a.tasks.findIndex((_, i) => !entry(`t:${i}`));
   const built = current === -1;
   const myReport = entry(`r:${state.me}`)?.value ?? "";
-  const next = ALL_ACTIVITIES[ALL_ACTIVITIES.indexOf(a) + 1];
+  const next = ALL_ACTIVITIES.slice(ALL_ACTIVITIES.indexOf(a) + 1).find((x) => !state.hidden.includes(x.id));
 
   async function answer(index: number, choice: number) {
     if (busy) return;

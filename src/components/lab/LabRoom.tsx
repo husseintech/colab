@@ -8,7 +8,10 @@ import Guard from "./Guard";
 export default function LabRoom({ code }: { code: string }) {
   const { state, error } = useLab(code);
   if (!state) return <Guard error={error} />;
-  const all = ALL_ACTIVITIES.map((a) => progress(a, state.entries));
+  const visible = (id: string) => !state.hidden.includes(id);
+  const activities = ALL_ACTIVITIES.filter((a) => visible(a.id));
+  const units = UNITS.map((u) => ({ ...u, lessons: u.lessons.map((l) => ({ ...l, activities: l.activities.filter((a) => visible(a.id)) })).filter((l) => l.activities.length) })).filter((u) => u.lessons.length);
+  const all = activities.map((a) => progress(a, state.entries));
   const complete = all.filter((p) => p.complete).length;
   const stars = all.reduce((s, p) => s + p.stars, 0);
   return (
@@ -19,14 +22,14 @@ export default function LabRoom({ code }: { code: string }) {
             <h2 className="font-display text-2xl font-black text-royal-900">🧑‍🔬 {state.group.name}</h2>
             <p className="text-sm text-slate-600">أرسلوا الرمز لزملائكم: <b dir="ltr" className="rounded-lg bg-gold-100 px-3 py-1 text-lg tracking-widest">{state.group.code}</b></p>
           </div>
-          <div className="text-left font-black text-royal-800">أنجزتم {complete} من {ALL_ACTIVITIES.length} • ⭐ {stars}</div>
+          <div className="text-left font-black text-royal-800">أنجزتم {complete} من {activities.length} • ⭐ {stars}</div>
         </div>
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${(complete / ALL_ACTIVITIES.length) * 100}%` }} /></div>
+        <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${(complete / Math.max(1, activities.length)) * 100}%` }} /></div>
         <div className="mt-4 flex flex-wrap gap-2">
           {state.members.map((m) => <span key={m.id} className="chip bg-royal-50 text-royal-800">{shortName(m.name)}{m.id === state.me ? " (أنا)" : ""}</span>)}
         </div>
       </div>
-      {UNITS.map((u) => (
+      {units.map((u) => (
         <section key={u.title}>
           <h2 className={`rounded-2xl bg-gradient-to-l ${u.tone} p-4 font-display text-xl font-black text-white`}>{u.icon} {u.title}</h2>
           {u.lessons.map((l) => (
