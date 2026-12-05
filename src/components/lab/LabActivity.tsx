@@ -6,7 +6,8 @@ import { ACTIVITY_MAP, ALL_ACTIVITIES } from "@/lib/lab/activities";
 import { cn } from "@/lib/utils";
 import { progress, shortName, useLab } from "./shared";
 import Guard from "./Guard";
-import Sim from "./Sims";
+import Sim, { HOWTO } from "./Sims";
+import BikeBench from "./BikeBench";
 
 export default function LabActivity({ code, id }: { code: string; id: string }) {
   const a = ACTIVITY_MAP.get(id)!;
@@ -35,6 +36,10 @@ export default function LabActivity({ code, id }: { code: string; id: string }) 
     setMsg(!r.ok ? r.error! : r.correct ? "🌟 أحسنت! أضفت قطعة لعمل المجموعة" : "🤔 ليست هذه. تشاوروا وانظروا صفحة الكتاب ثم حاولوا مجدداً");
     setBusy(false);
   }
+  async function setSim(key: string, value: number) {
+    const r = await send({ activity: a.id, type: "sim", key, value });
+    if (!r.ok) setMsg(r.error!);
+  }
   async function saveReport() {
     const r = await send({ activity: a.id, type: "report", text: draft ?? myReport });
     setMsg(r.ok ? "✅ حُفظت ملاحظتك" : r.error!);
@@ -52,6 +57,22 @@ export default function LabActivity({ code, id }: { code: string; id: string }) 
         <p className="mt-2 leading-7 text-slate-700">{a.goal}</p>
         {a.home && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">⚠️ {a.home}</p>}
       </div>
+
+      <div className="card p-4">
+        <h3 className="font-display font-extrabold text-royal-900">❓ كيف أقوم بالنشاط؟</h3>
+        <ol className="mt-2 space-y-1.5 text-sm leading-7 text-slate-700">
+          <li className={cn(built && "text-emerald-700")}>{built ? "✅" : "1️⃣"} {a.kind === "build" ? "ركّبوا الأدوات: اقرؤوا الخطوة الصفراء ثم اضغطوا القطعة المناسبة." : a.kind === "order" ? "رتّبوا الخطوات: اضغطوا البطاقة التي تأتي الآن، ثم التي بعدها." : "أجيبوا: اضغطوا الجواب الصحيح تحت كل بطاقة."} ({p.done} من {p.total})</li>
+          {a.sim && <li>2️⃣ {built ? <b>جرّبوا الآن: {HOWTO[a.sim]}</b> : "بعد إكمال الخطوة الأولى تُفتح التجربة الإلكترونية."}</li>}
+          <li className={cn(!!myReport && "text-emerald-700")}>{myReport ? "✅" : a.sim ? "3️⃣" : "2️⃣"} اكتب ما لاحظته في «ملاحظة تجربة» ثم اضغط «حفظ ملاحظتي».</li>
+        </ol>
+      </div>
+
+      {a.sim === "bike" && (
+        <div className="card p-4">
+          <h3 className="mb-2 font-display font-extrabold text-royal-900">🚲 طاولة التركيب والتجربة</h3>
+          <BikeBench done={p.done} turns={Number(entry("x:speed")?.value ?? 0)} onTurn={(v) => setSim("x:speed", v)} />
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="card h-fit p-4">
@@ -116,10 +137,11 @@ export default function LabActivity({ code, id }: { code: string; id: string }) 
             )}
           </div>
 
-          {a.sim && (
+          {a.sim && a.sim !== "bike" && (
             <div className="card p-4">
-              <h3 className="mb-3 font-display font-extrabold text-royal-900">🧪 التجربة الإلكترونية</h3>
-              {built ? <Sim sim={a.sim} get={(k, d = 0) => { const e = entry(k); return e ? Number(e.value) : d; }} set={async (key, value) => { const r = await send({ activity: a.id, type: "sim", key, value }); if (!r.ok) setMsg(r.error!); }} />
+              <h3 className="mb-1 font-display font-extrabold text-royal-900">🧪 التجربة الإلكترونية</h3>
+              <p className="mb-3 text-sm font-bold text-slate-600">{HOWTO[a.sim]}</p>
+              {built ? <Sim sim={a.sim} get={(k, d = 0) => { const e = entry(k); return e ? Number(e.value) : d; }} set={setSim} />
                 : <p className="text-sm text-slate-500">🔒 أكملوا العمل أعلاه معاً لتشغيل التجربة.</p>}
             </div>
           )}
