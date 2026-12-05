@@ -23,6 +23,15 @@ export default async function GamesHub() {
       <div className="mx-auto max-w-7xl px-4 py-10">
         <StudentBar student={student} />
 
+        <Link href="/games/lab" className="card group mt-6 flex flex-wrap items-center gap-5 overflow-hidden bg-gradient-to-l from-royal-700 via-royal-800 to-royal-950 p-6 text-white transition hover:shadow-xl">
+          <span className="text-6xl transition group-hover:scale-110">🔬</span>
+          <div className="min-w-60 flex-1">
+            <div className="font-display text-2xl font-black">مختبر التكنولوجيا — الصف السادس</div>
+            <p className="mt-1 text-sm leading-7 opacity-90">أنشئوا غرفة لمجموعتكم، وركّبوا أنشطة الكتاب وجرّبوها معاً عن بُعد وفي أي وقت.</p>
+          </div>
+          <span className="btn-gold">ادخل المختبر ←</span>
+        </Link>
+
         <Link href="/games/rooms" className="card group mt-6 flex flex-wrap items-center gap-5 overflow-hidden bg-gradient-to-l from-emerald-600 via-teal-700 to-royal-800 p-6 text-white transition hover:shadow-xl">
           <span className="text-6xl transition group-hover:scale-110">🏁</span>
           <div className="min-w-60 flex-1">

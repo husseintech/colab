@@ -286,3 +286,37 @@ export const documents = pgTable(
   },
   (t) => [index("documents_activity_idx").on(t.activityId)],
 );
+
+/* ============ مختبر التكنولوجيا التعاوني ============ */
+export const labGroups = pgTable("lab_groups", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const labMembers = pgTable(
+  "lab_members",
+  {
+    id: serial("id").primaryKey(),
+    groupId: integer("group_id").notNull().references(() => labGroups.id, { onDelete: "cascade" }),
+    studentId: integer("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("lab_member_unique").on(t.groupId, t.studentId)],
+);
+
+/** كل خطوة/تجربة/تقرير = صف مستقل، فلا يمحو عضو عمل زميله */
+export const labEntries = pgTable(
+  "lab_entries",
+  {
+    id: serial("id").primaryKey(),
+    groupId: integer("group_id").notNull().references(() => labGroups.id, { onDelete: "cascade" }),
+    activity: text("activity").notNull(),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+    studentId: integer("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("lab_entry_unique").on(t.groupId, t.activity, t.key)],
+);
