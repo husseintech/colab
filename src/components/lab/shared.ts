@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Activity } from "@/lib/lab/activities";
 
 export type Entry = { activity: string; key: string; value: string; by: number; at: string };
-export type LabState = { me: number; group: { code: string; name: string }; members: { id: number; name: string; grade: string }[]; entries: Entry[] };
+export type LabState = { hidden: string[]; me: number; group: { code: string; name: string }; members: { id: number; name: string; grade: string }[]; entries: Entry[] };
 
 export const shortName = (n: string) => n.split(/\s+/).slice(0, 2).join(" ");
 

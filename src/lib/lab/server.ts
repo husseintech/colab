@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 let ensured: Promise<void> | null = null;
@@ -57,4 +57,18 @@ export async function groupData(groupId: number) {
     db.select({ activity: e.activity, key: e.key, value: e.value, by: e.studentId, at: e.updatedAt }).from(e).where(eq(e.groupId, groupId)).orderBy(e.updatedAt),
   ]);
   return { members, entries };
+}
+
+const HIDDEN = "lab_hidden:"; // صف مستقل لكل نشاط محذوف في جدول الإعدادات
+
+/** الأنشطة التي حذفتها الإدارة من المختبر (يمكن استرجاعها، ولا يُمسح عمل الطلبة) */
+export async function hiddenActivities(): Promise<string[]> {
+  const rows = await getDb().select({ key: schema.settings.key }).from(schema.settings).where(like(schema.settings.key, `${HIDDEN}%`));
+  return rows.map((r) => r.key.slice(HIDDEN.length));
+}
+
+export async function setActivityHidden(id: string, hidden: boolean) {
+  const db = getDb();
+  if (hidden) await db.insert(schema.settings).values({ key: HIDDEN + id, value: "1" }).onConflictDoNothing();
+  else await db.delete(schema.settings).where(eq(schema.settings.key, HIDDEN + id));
 }

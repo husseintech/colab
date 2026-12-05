@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { getStudent } from "@/lib/auth";
 import { ok, fail, readJson, str, int } from "@/lib/api";
-import { findGroup, groupData } from "@/lib/lab/server";
+import { findGroup, groupData, hiddenActivities } from "@/lib/lab/server";
 import { ACTIVITY_MAP, simKeyMax } from "@/lib/lab/activities";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ async function guard(params: Ctx["params"]) {
 export async function GET(_req: Request, { params }: Ctx) {
   const g = await guard(params);
   if ("res" in g) return g.res;
-  return ok({ me: g.student.id, group: { code: g.group.code, name: g.group.name }, ...(await groupData(g.group.id)) });
+  return ok({ hidden: await hiddenActivities(), me: g.student.id, group: { code: g.group.code, name: g.group.name }, ...(await groupData(g.group.id)) });
 }
 
 /** { activity, type: "task", index, choice } | { activity, type: "sim", key, value } | { activity, type: "report", text } */
@@ -30,6 +30,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const b = await readJson(req);
   const a = ACTIVITY_MAP.get(str(b?.activity, 12));
   if (!a) return fail("نشاط غير معروف", 404);
+  if ((await hiddenActivities()).includes(a.id)) return fail("هذا النشاط غير متاح حالياً", 404);
   const db = getDb();
   const e = schema.labEntries;
   const base = { groupId: g.group.id, activity: a.id, studentId: g.student.id };
