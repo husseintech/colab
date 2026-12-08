@@ -96,6 +96,25 @@ export default function StudentsManager() {
     if (r.ok) setRows((rs) => rs.filter((x) => x.id !== s.id));
   }
 
+  async function removeAll() {
+    if (!rows.length) return;
+    if (!confirm(`⚠️ تحذير: سيتم حذف جميع حسابات الطلبة (${rows.length} حساباً) مع كل النقاط والشارات وسجلات الغرف والمختبر.\nلا يمكن التراجع عن هذا الإجراء.\n\nهل تريد المتابعة؟`)) return;
+    const t = prompt('للتأكيد النهائي اكتب: حذف الكل');
+    if (t?.trim() !== "حذف الكل") return alert("لم يتم الحذف — التأكيد غير مطابق");
+    setBusy(true);
+    const r = await fetch("/api/admin/students", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: "حذف الكل" }),
+    });
+    const j = await r.json();
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: j.error });
+    setRows([]);
+    setGradeTab("all");
+    setMsg({ ok: true, text: `تم حذف ${j.deleted} حساب` });
+  }
+
   const groups = useMemo(() => {
     const m = new Map<string, number>();
     rows.forEach((r) => m.set(r.grade || "—", (m.get(r.grade || "—") ?? 0) + 1));
@@ -190,7 +209,12 @@ export default function StudentsManager() {
 
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-xl font-extrabold text-royal-900">الطلبة ({rows.length})</h2>
-        <input className="input w-64" placeholder="بحث بالاسم أو الرقم..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex items-center gap-2">
+          <input className="input w-64" placeholder="بحث بالاسم أو الرقم..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <button type="button" onClick={removeAll} disabled={busy || !rows.length} className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-40">
+            🗑 حذف جميع الحسابات
+          </button>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setGradeTab("all")} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", gradeTab === "all" ? "bg-royal-700 text-white" : "bg-white ring-1 ring-slate-200")}>

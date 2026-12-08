@@ -66,3 +66,13 @@ export async function POST(req: Request) {
   const result = await insertStudents(input);
   return ok(result, 201);
 }
+
+/** حذف جميع حسابات الطلبة دفعة واحدة (مع نقاطهم وشاراتهم وسجلاتهم). يتطلب تأكيداً صريحاً. */
+export async function DELETE(req: Request) {
+  const { res: unauthorized } = await requireAdmin();
+  if (unauthorized) return unauthorized;
+  const body = await readJson(req);
+  if (!body || body.confirm !== "حذف الكل") return fail("لم يتم التأكيد");
+  const deleted = await getDb().delete(schema.students).returning({ id: schema.students.id });
+  return ok({ deleted: deleted.length });
+}
