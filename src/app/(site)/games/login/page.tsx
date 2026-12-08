@@ -19,6 +19,9 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
           <p className="mt-1 text-sm text-white/80">مركز الألعاب التعليمية</p>
         </div>
         <StudentLoginForm next={safeNext} />
+        <div className="border-t border-slate-100 p-4 text-center text-sm text-slate-500">
+          هل أنت من الإدارة أو المعلمين؟ <a href="/admin/login" className="font-bold text-royal-700 hover:underline">دخول الإدارة</a>
+        </div>
       </div>
     </div>
   );

@@ -19,6 +19,9 @@ export default async function AdminLogin() {
           <p className="text-sm text-slate-600">{SITE.name} — {SITE.school}</p>
         </div>
         <AdminLoginForm />
+        <div className="border-t border-slate-100 p-4 text-center text-sm text-slate-500">
+          هل أنت طالب؟ <a href="/games/login" className="font-bold text-royal-700 hover:underline">دخول الطلبة ←</a>
+        </div>
       </div>
     </div>
   );

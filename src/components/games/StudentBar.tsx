@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { STUDENT_EVENT } from "@/components/SiteHeader";
 
 type Student = { name: string; grade: string; username: string } | null;
 
@@ -38,6 +39,7 @@ export default function StudentBar({ student }: { student: Student }) {
           className="btn-ghost"
           onClick={async () => {
             await fetch("/api/student/logout", { method: "POST" });
+            window.dispatchEvent(new Event(STUDENT_EVENT));
             router.refresh();
           }}
         >
