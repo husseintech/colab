@@ -38,8 +38,9 @@ export default async function HomePage() {
             <p className="mt-5 max-w-2xl text-lg leading-8 text-royal-100">{settings.hero_subtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/portfolio" className="btn-gold text-base">📂 سجل الإنجاز الإلكتروني</Link>
+              <Link href="/games/login" className="btn bg-emerald-500/90 text-white hover:bg-emerald-500">🎒 دخول الطلبة</Link>
               <Link href="/games" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">🎮 الألعاب التعليمية</Link>
-              <Link href="/portfolio/partnership-survey" className="btn bg-emerald-500/90 text-white hover:bg-emerald-500">🗳️ شارك في الاستفتاء</Link>
+              <Link href="/portfolio/partnership-survey" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">🗳️ شارك في الاستفتاء</Link>
             </div>
           </div>
           <div className="md:col-span-2">

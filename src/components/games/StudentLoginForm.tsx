@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { STUDENT_EVENT } from "@/components/SiteHeader";
 
 export default function StudentLoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function StudentLoginForm({ next }: { next: string }) {
     const j = await r.json();
     setBusy(false);
     if (!r.ok) return setErr(j.error);
+    window.dispatchEvent(new Event(STUDENT_EVENT));
     router.replace(next);
     router.refresh();
   }
