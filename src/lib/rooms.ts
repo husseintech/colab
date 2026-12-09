@@ -13,6 +13,7 @@ export const ROOM_SUBJECTS = {
   math: "الرياضيات",
   arabic: "اللغة العربية",
   science: "العلوم",
+  english: "اللغة الإنجليزية",
   values: "القيم والتعاون",
 } as const;
 

@@ -211,7 +211,7 @@ export const studentBadges = pgTable(
 );
 
 /* ============ غرف الألعاب الجماعية المباشرة ============ */
-export type RoomQuestion = { q: string; options: string[]; answer: number; subject: string };
+export type RoomQuestion = { q: string; options: string[]; answer: number; subject: string; /** معرّف صورة الكلمة (مادة الإنجليزية) */ img?: string };
 
 export const gameRooms = pgTable(
   "game_rooms",

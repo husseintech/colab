@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROOM_KINDS, ROOM_SUBJECTS, TEAM_NAMES, type Phase } from "@/lib/rooms";
 import { cn } from "@/lib/utils";
+import WordPic from "@/games/at-the-market/WordPic";
 
 type LB = { rank: number; name: string; team: number; points: number; correct: number; avgSec: number | null; me: boolean };
 type State = {
@@ -14,7 +15,7 @@ type State = {
   phase: Phase;
   index: number;
   msLeft: number;
-  question: { q: string; options: string[]; subject: string } | null;
+  question: { q: string; options: string[]; subject: string; img?: string } | null;
   correctIndex: number | null;
   myChoice: number | null;
   answeredNow: number;
@@ -270,7 +271,8 @@ export default function RoomPlayer({ code }: { code: string }) {
               </span>
             </div>
             {!reveal && <div className="mb-4 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500 transition-[width] duration-200" style={{ width: `${(left / total) * 100}%` }} /></div>}
-            <h2 className="font-display text-2xl font-black leading-10 text-royal-950 sm:text-3xl">{q.q}</h2>
+            {q.img && <div className="mb-2 text-center"><div className="animate-float inline-block rounded-3xl bg-gradient-to-br from-amber-50 to-emerald-50 p-4"><WordPic id={q.img} size={130} /></div></div>}
+            <h2 className={cn("font-display text-2xl font-black leading-10 text-royal-950 sm:text-3xl", q.img && "text-center")} dir={q.subject === "english" ? "ltr" : undefined}>{q.q}</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {q.options.map((o, i) => {
@@ -287,7 +289,7 @@ export default function RoomPlayer({ code }: { code: string }) {
                   )}
                 >
                   <span className="text-2xl opacity-80">{OPT_SHAPE[i]}</span>
-                  <span className="flex-1">{o}</span>
+                  <span className={cn("flex-1", q.subject === "english" && "text-left text-2xl")} dir={q.subject === "english" ? "ltr" : undefined}>{o}</span>
                   {isCorrect && <span className="text-2xl">✓</span>}
                   {isWrongPick && <span className="text-2xl">✗</span>}
                 </button>

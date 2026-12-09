@@ -118,6 +118,17 @@ export const GAMES: GameMeta[] = [
     grades: "الأول – الرابع",
     available: true,
   },
+  {
+    slug: "at-the-market",
+    title: "At the Market — في السوق",
+    subject: "اللغة الإنجليزية",
+    description: "شاهد صورة الخضار والفواكه والمأكولات واختر اسمها بالإنجليزية. تعزيزات جميلة وفرصة ثانية لكل سؤال!",
+    icon: "🛒",
+    color: "from-orange-500 to-rose-600",
+    maxScore: 100,
+    grades: "الأول – الرابع",
+    available: true,
+  },
 ];
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.slug, g])) as Record<string, GameMeta>;

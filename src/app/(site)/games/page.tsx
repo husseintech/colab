@@ -27,7 +27,7 @@ export default async function GamesHub() {
           <span className="text-6xl transition group-hover:scale-110">🏁</span>
           <div className="min-w-60 flex-1">
             <div className="font-display text-2xl font-black">غرف التحدي الجماعي — جديد!</div>
-            <p className="mt-1 text-sm leading-7 opacity-90">العبوا معاً في موعد محدد: سباق السرعة، الفرق المتنافسة، وتحدي التعاون. أسئلة في الرياضيات والعربية والعلوم والقيم، والأسرع والأدق يتصدّر.</p>
+            <p className="mt-1 text-sm leading-7 opacity-90">العبوا معاً في موعد محدد: سباق السرعة، الفرق المتنافسة، وتحدي التعاون. أسئلة في الرياضيات والعربية والإنجليزية والعلوم والقيم، والأسرع والأدق يتصدّر.</p>
           </div>
           <span className="btn-gold">ادخل الغرف ←</span>
         </Link>

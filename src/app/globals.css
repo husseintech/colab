@@ -219,3 +219,48 @@ body {
   margin: 0;
   box-shadow: none;
 }
+
+/* ===== تعزيزات لعبة At the Market ===== */
+@keyframes mk-rise {
+  0% {
+    transform: translateY(0) rotate(-6deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-55vh) rotate(6deg);
+  }
+  100% {
+    transform: translateY(-115vh) rotate(-4deg);
+    opacity: 1;
+  }
+}
+@keyframes mk-fall {
+  0% {
+    transform: translateY(-12vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(112vh) rotate(360deg);
+    opacity: 1;
+  }
+}
+.mk-rise {
+  position: absolute;
+  bottom: -12vh;
+  animation-name: mk-rise;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+.mk-fall {
+  position: absolute;
+  top: 0;
+  animation-name: mk-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-rise,
+  .mk-fall {
+    animation-duration: 0.01s !important;
+  }
+}

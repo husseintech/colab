@@ -80,7 +80,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     phase: t.phase,
     index: t.phase === "finished" ? count - 1 : t.index,
     msLeft: t.msLeft,
-    question: q ? { q: q.q, options: q.options, subject: q.subject } : null,
+    question: q ? { q: q.q, options: q.options, subject: q.subject, img: q.img } : null,
     correctIndex: t.phase === "reveal" ? room.questions[t.index].answer : null,
     myChoice: me?.cur ?? null,
     answeredNow,

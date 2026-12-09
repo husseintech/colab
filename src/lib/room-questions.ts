@@ -1,6 +1,7 @@
 import "server-only";
 import type { RoomQuestion } from "@/db/schema";
 import { GRADES } from "./site";
+import { MARKET_WORDS, marketOptions } from "./market-words";
 
 type Raw = [q: string, correct: string, ...wrong: string[]];
 
@@ -124,6 +125,13 @@ function mathQ(gradeIdx: number): RoomQuestion {
   return { q, options, answer: options.indexOf(String(ans)), subject: "math" };
 }
 
+/** سؤال إنجليزي بصورة: What is this؟ (درس At the Market) */
+function englishQ(gradeIdx: number): RoomQuestion {
+  const word = MARKET_WORDS[Math.floor(Math.random() * MARKET_WORDS.length)];
+  const options = marketOptions(word, 4, gradeIdx >= 2).map((w) => w.en);
+  return { q: "What is this? — ما اسم هذه الصورة؟", options, answer: options.indexOf(word.en), subject: "english", img: word.id };
+}
+
 /** يبني أسئلة الغرفة حسب المادة والصف (بلا تكرار قدر الإمكان) */
 export function buildQuestions(subject: string, count: number, grade: string): RoomQuestion[] {
   const gi = Math.max(0, GRADES.indexOf(grade) >= 0 ? GRADES.indexOf(grade) : 3);
@@ -132,6 +140,15 @@ export function buildQuestions(subject: string, count: number, grade: string): R
     science: () => shuffle(SCIENCE).map((r) => fromRaw(r, "science")),
     values: () => shuffle(VALUES).map((r) => fromRaw(r, "values")),
     math: () => Array.from({ length: count }, () => mathQ(gi)),
+    english: () => {
+      const seen = new Set<string>();
+      const out: RoomQuestion[] = [];
+      for (let guard = 0; out.length < count && guard < count * 20; guard++) {
+        const q = englishQ(gi);
+        if (!seen.has(q.img!)) { seen.add(q.img!); out.push(q); }
+      }
+      return out;
+    },
   };
   const fill = (key: string, n: number) => {
     const out: RoomQuestion[] = [];
@@ -140,10 +157,10 @@ export function buildQuestions(subject: string, count: number, grade: string): R
   };
   if (subject !== "mixed" && pools[subject]) return fill(subject, count);
   // منوّع: نوزّع على المواد بالتناوب
-  const keys = shuffle(["math", "arabic", "science", "values"]);
+  const keys = shuffle(["math", "arabic", "science", "values", "english"]);
   const per: Record<string, RoomQuestion[]> = {};
   keys.forEach((k, i) => {
-    const n = Math.floor(count / 4) + (i < count % 4 ? 1 : 0);
+    const n = Math.floor(count / keys.length) + (i < count % keys.length ? 1 : 0);
     per[k] = fill(k, n);
   });
   const out: RoomQuestion[] = [];
