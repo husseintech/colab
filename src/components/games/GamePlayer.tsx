@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GAME_COMPONENTS } from "@/games/components";
+import { GAME_MAP } from "@/games/registry";
 import type { BadgeDef } from "@/lib/badges";
 
 type Result = { score: number; maxScore: number; durationSec: number };
@@ -40,7 +41,7 @@ export default function GamePlayer({ slug, title, student }: { slug: string; tit
         <div className="text-7xl">🚀</div>
         <h2 className="mt-4 font-display text-2xl font-black text-royal-900">مستعد لـ {title}؟</h2>
         <p className="mx-auto mt-3 max-w-lg leading-8 text-slate-600">
-          عشر جولات متنوعة. لكل جولة ١٠ نقاط، وإذا أخطأت في المحاولة الأولى تحصل على ٥ نقاط عند الإجابة الصحيحة في المحاولة الثانية.
+          {GAME_MAP[slug]?.intro ?? "عشر جولات متنوعة. لكل جولة ١٠ نقاط، وإذا أخطأت في المحاولة الأولى تحصل على ٥ نقاط عند الإجابة الصحيحة في المحاولة الثانية."}
         </p>
         {!student && (
           <p className="mx-auto mt-4 max-w-lg rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
@@ -52,7 +53,7 @@ export default function GamePlayer({ slug, title, student }: { slug: string; tit
       </div>
     );
 
-  if (phase === "play") return <Game key={round} onFinish={finish} />;
+  if (phase === "play") return <Game key={round} onFinish={finish} studentName={student?.name} />;
 
   const pct = result ? Math.round((result.score / result.maxScore) * 100) : 0;
   return (

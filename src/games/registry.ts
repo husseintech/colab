@@ -16,6 +16,8 @@ export type GameMeta = {
   maxScore: number;
   grades: string;
   available: boolean;
+  /** نص تمهيدي خاص باللعبة (بدلاً من النص العام) */
+  intro?: string;
 };
 
 export const GAMES: GameMeta[] = [
@@ -129,10 +131,24 @@ export const GAMES: GameMeta[] = [
     grades: "الأول – الرابع",
     available: true,
   },
+  {
+    slug: "secret-box",
+    title: "صندوق الكنز السري",
+    subject: "الرياضيات",
+    description: "ست مسائل ضرب وقسمة تكشف أرقام صندوق الكنز السرية… وخطأ واحد يغيّر كل الأرقام! افتح الصندوق وقابل العصفور زقزوق.",
+    icon: "🗝️",
+    color: "from-yellow-500 to-amber-700",
+    maxScore: 100,
+    grades: "الثالث – الرابع",
+    available: true,
+    intro: "ست مسائل في الضرب والقسمة، وكل إجابة صحيحة تكشف رقماً سرياً من أرقام الصندوق. انتبه: إجابة خاطئة واحدة تغيّر كل الأرقام وتعيدك إلى البداية بلا فرصة ثانية!",
+  },
 ];
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.slug, g])) as Record<string, GameMeta>;
 
 export type GameProps = {
+  /** اسم الطالب المسجّل (إن وُجد) لاستخدامه في الترحيب */
+  studentName?: string;
   onFinish: (result: { score: number; maxScore: number; durationSec: number }) => void;
 };

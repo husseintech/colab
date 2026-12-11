@@ -2,6 +2,7 @@ import "server-only";
 import type { RoomQuestion } from "@/db/schema";
 import { GRADES } from "./site";
 import { MARKET_WORDS, marketOptions } from "./market-words";
+import { makeDiv, makeMul, problemText } from "@/games/secret-box/problems";
 
 type Raw = [q: string, correct: string, ...wrong: string[]];
 
@@ -132,6 +133,20 @@ function englishQ(gradeIdx: number): RoomQuestion {
   return { q: "What is this? — ما اسم هذه الصورة؟", options, answer: options.indexOf(word.en), subject: "english", img: word.id };
 }
 
+/** سؤال ضرب (منزلتان × منزلة) أو قسمة (منزلتان ÷ منزلة) بخيارات تحاكي الأخطاء الشائعة */
+function mulDivQ(): RoomQuestion {
+  const p = Math.random() < 0.5 ? makeMul() : makeDiv();
+  const set = new Set<number>();
+  const near = [p.answer + 1, p.answer - 1, p.answer + 10, p.answer - 10, p.answer + 2, p.answer - 2, p.answer * 2];
+  for (const d of shuffle(near)) {
+    if (d > 0 && d !== p.answer && set.size < 3) set.add(d);
+  }
+  let k = 3;
+  while (set.size < 3) set.add(p.answer + k++);
+  const options = shuffle([p.answer, ...set]).map(String);
+  return { q: `${problemText(p)} = ؟`, options, answer: options.indexOf(String(p.answer)), subject: "muldiv" };
+}
+
 /** يبني أسئلة الغرفة حسب المادة والصف (بلا تكرار قدر الإمكان) */
 export function buildQuestions(subject: string, count: number, grade: string): RoomQuestion[] {
   const gi = Math.max(0, GRADES.indexOf(grade) >= 0 ? GRADES.indexOf(grade) : 3);
@@ -140,6 +155,7 @@ export function buildQuestions(subject: string, count: number, grade: string): R
     science: () => shuffle(SCIENCE).map((r) => fromRaw(r, "science")),
     values: () => shuffle(VALUES).map((r) => fromRaw(r, "values")),
     math: () => Array.from({ length: count }, () => mathQ(gi)),
+    muldiv: () => Array.from({ length: count }, () => mulDivQ()),
     english: () => {
       const seen = new Set<string>();
       const out: RoomQuestion[] = [];

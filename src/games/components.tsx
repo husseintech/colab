@@ -17,5 +17,6 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   "complete-pattern": dynamic(() => import("./complete-pattern/Game"), { ssr: false, loading: Loading }),
   "read-clock": dynamic(() => import("./read-clock/Game"), { ssr: false, loading: Loading }),
   "at-the-market": dynamic(() => import("./at-the-market/Game"), { ssr: false, loading: Loading }),
+  "secret-box": dynamic(() => import("./secret-box/Game"), { ssr: false, loading: Loading }),
   "right-choice": dynamic(() => import("./right-choice/Game"), { ssr: false, loading: Loading }),
 };

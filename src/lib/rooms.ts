@@ -14,6 +14,7 @@ export const ROOM_SUBJECTS = {
   arabic: "اللغة العربية",
   science: "العلوم",
   english: "اللغة الإنجليزية",
+  muldiv: "الضرب والقسمة (منزلتان)",
   values: "القيم والتعاون",
 } as const;
 

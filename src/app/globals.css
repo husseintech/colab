@@ -264,3 +264,60 @@ body {
     animation-duration: 0.01s !important;
   }
 }
+
+/* ===== صندوق الكنز السري + العصفور زقزوق ===== */
+@keyframes zq-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-7px, 2px) rotate(-2deg); }
+  20% { transform: translate(7px, -2px) rotate(2deg); }
+  30% { transform: translate(-6px, 1px) rotate(-1.5deg); }
+  40% { transform: translate(6px, -1px) rotate(1.5deg); }
+  50% { transform: translate(-4px, 2px) rotate(-1deg); }
+  60% { transform: translate(4px, -2px) rotate(1deg); }
+  75% { transform: translate(-2px, 1px); }
+}
+.zq-shake { animation: zq-shake 0.55s ease-in-out infinite; }
+
+@keyframes zq-spin { to { transform: rotate(360deg); } }
+.zq-rays { animation: zq-spin 14s linear infinite; }
+
+@keyframes zq-flap-l { from { transform: rotate(18deg); } to { transform: rotate(-24deg); } }
+@keyframes zq-flap-r { from { transform: rotate(-18deg); } to { transform: rotate(24deg); } }
+.zq-wing-l { animation: zq-flap-l 1.1s ease-in-out infinite alternate; }
+.zq-wing-r { animation: zq-flap-r 1.1s ease-in-out infinite alternate; }
+.zq-wing-l.zq-fast { animation-duration: 0.16s; }
+.zq-wing-r.zq-fast { animation-duration: 0.16s; }
+
+@keyframes zq-blink { 0%, 90%, 100% { transform: scaleY(0); } 94% { transform: scaleY(1); } }
+.zq-blink { animation: zq-blink 3.6s infinite; transform: scaleY(0); }
+
+@keyframes zq-talk { from { transform: translateY(0); } to { transform: translateY(7px); } }
+.zq-talk { animation: zq-talk 0.17s ease-in-out infinite alternate; }
+
+@keyframes zq-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.zq-bob { animation: zq-bob 1.6s ease-in-out infinite; }
+.zq-bob-fast { animation: zq-bob 0.35s ease-in-out infinite; }
+
+/* خروج العصفور من الصندوق وطيرانه حول الشاشة ثم هبوطه */
+@keyframes zq-fly {
+  0% { transform: translate(0, 60px) scale(0.25) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  22% { transform: translate(-6vw, -38vh) scale(0.9) rotate(-8deg); }
+  42% { transform: translate(-34vw, -26vh) scale(1) rotate(-14deg); }
+  62% { transform: translate(34vw, -34vh) scale(1) rotate(12deg); }
+  82% { transform: translate(14vw, -10vh) scale(1.05) rotate(6deg); }
+  100% { transform: translate(0, -4vh) scale(1.1) rotate(0deg); }
+}
+.zq-flyout { animation: zq-fly 4.2s cubic-bezier(.4, .1, .3, 1) both; }
+.zq-landed { transform: translate(0, -4vh) scale(1.1); }
+
+@keyframes zq-star {
+  0% { transform: translateY(0) scale(0.3) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-70vh) scale(1.2) rotate(360deg); opacity: 0; }
+}
+.zq-star { position: absolute; bottom: 20%; animation: zq-star 3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zq-shake, .zq-rays, .zq-wing-l, .zq-wing-r, .zq-blink, .zq-talk, .zq-bob, .zq-bob-fast { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+}
