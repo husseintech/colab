@@ -145,10 +145,21 @@ export const GAMES: GameMeta[] = [
   },
 ];
 
+/**
+ * مكافأة السرعة لكل سؤال: تصل إلى maxBonus نقاط للإجابة الصحيحة من المحاولة الأولى،
+ * كاملة عند الإجابة الفورية وتتناقص خطياً حتى تنعدم عند انقضاء limitMs.
+ */
+/** الوقت الحالي بالمللي ثانية (دالة مستقلة لاستخدامها داخل معالجات الأحداث) */
+export const nowMs = () => Date.now();
+
+export function answerBonus(elapsedMs: number, maxBonus = 5, limitMs = 12000) {
+  return Math.round(maxBonus * Math.max(0, Math.min(1, 1 - elapsedMs / limitMs)));
+}
+
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.slug, g])) as Record<string, GameMeta>;
 
 export type GameProps = {
   /** اسم الطالب المسجّل (إن وُجد) لاستخدامه في الترحيب */
   studentName?: string;
-  onFinish: (result: { score: number; maxScore: number; durationSec: number }) => void;
+  onFinish: (result: { score: number; maxScore: number; durationSec: number; speedBonus?: number }) => void;
 };

@@ -4,6 +4,7 @@ import { getStudent } from "@/lib/auth";
 import { ok, fail, readJson, str, int } from "@/lib/api";
 import { GAME_MAP } from "@/games/registry";
 import { BADGE_MAP, earnedBadges } from "@/lib/badges";
+import { ensureSpeedColumn } from "@/lib/documents-server";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,11 @@ export async function POST(req: Request) {
   const maxScore = game.maxScore;
   const score = Math.max(0, Math.min(maxScore, int(body?.score)));
   const durationSec = Math.max(0, Math.min(3600, int(body?.durationSec)));
+  // مكافأة السرعة: لا تتجاوز نصف الدرجة القصوى
+  const speedBonus = Math.max(0, Math.min(Math.floor(maxScore / 2), int(body?.speedBonus)));
 
   const db = getDb();
+  const hasSpeed = await ensureSpeedColumn();
   // حماية بسيطة من الإرسال المتكرر: نتيجة واحدة كل 10 ثوانٍ
   const [{ recent }] = await db
     .select({ recent: count() })
@@ -33,7 +37,7 @@ export async function POST(req: Request) {
     );
   if (recent > 0) return fail("انتظر قليلاً قبل إرسال نتيجة جديدة", 429);
 
-  await db.insert(schema.gameScores).values({ studentId: student.id, gameSlug: slug, score, maxScore, durationSec });
+  await db.insert(schema.gameScores).values({ studentId: student.id, gameSlug: slug, score, maxScore, durationSec, ...(hasSpeed ? { speedBonus } : {}) });
 
   const [totals] = await db
     .select({ games: count(), points: sql<number>`coalesce(sum(${schema.gameScores.score}),0)::int` })
@@ -54,6 +58,7 @@ export async function POST(req: Request) {
       saved: true,
       score,
       maxScore,
+      speedBonus: hasSpeed ? speedBonus : 0,
       totals,
       newBadges: newBadges.map((b) => BADGE_MAP[b.badgeCode]).filter(Boolean),
     },

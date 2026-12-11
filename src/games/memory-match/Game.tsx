@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GameProps } from "../registry";
+import { answerBonus, type GameProps } from "../registry";
 import { LevelGate, shuffle, speak } from "../kit";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,10 @@ function Board({ pairsCount, onFinish }: { pairsCount: number; onFinish: GamePro
   useEffect(() => {
     if (done.length === cards.length && cards.length) {
       const score = Math.max(40, 100 - Math.max(0, moves - pairsCount) * 6);
-      const t = setTimeout(() => onFinish({ score, maxScore: 100, durationSec: Math.round((Date.now() - start.current) / 1000) }), 900);
+      const dur = Math.round((Date.now() - start.current) / 1000);
+      // لا أسئلة هنا: مكافأة السرعة حسب زمن إنهاء اللوحة (حتى 40 نقطة)
+      const speedBonus = answerBonus(dur * 1000, 40, pairsCount * 15000);
+      const t = setTimeout(() => onFinish({ score, maxScore: 100, durationSec: dur, speedBonus }), 900);
       return () => clearTimeout(t);
     }
   }, [done, cards.length, moves, pairsCount, onFinish]);

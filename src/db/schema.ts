@@ -192,6 +192,8 @@ export const gameScores = pgTable(
     score: integer("score").notNull(),
     maxScore: integer("max_score").notNull(),
     durationSec: integer("duration_sec").notNull().default(0),
+    /** مكافأة السرعة (نقاط إضافية لا تدخل في الشارات) */
+    speedBonus: integer("speed_bonus").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("game_scores_student_idx").on(t.studentId), index("game_scores_game_idx").on(t.gameSlug)],

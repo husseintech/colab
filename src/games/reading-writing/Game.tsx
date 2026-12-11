@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GameProps } from "../registry";
+import { answerBonus, nowMs, type GameProps } from "../registry";
 import { cn } from "@/lib/utils";
 
 /* ===== بنك الكلمات ===== */
@@ -94,27 +94,35 @@ export default function ReadingWritingGame({ onFinish }: GameProps) {
   const [picked, setPicked] = useState<{ ch: string; id: number }[]>([]);
   const [attempts, setAttempts] = useState(0);
   const startRef = useRef(0);
+  const qStart = useRef(0);
+  const [bonus, setBonus] = useState(0);
 
   useEffect(() => {
     // تجهيز الجولات بعد التحميل في المتصفح لتجنب اختلاف العشوائية بين الخادم والمتصفح
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRounds(buildRounds());
     startRef.current = Date.now();
+    qStart.current = Date.now();
   }, []);
 
   const round = rounds[i];
   const progress = useMemo(() => (i / TOTAL_ROUNDS) * 100, [i]);
 
-  function next(gained: number) {
+  function next(gained: number, bonusGained = 0) {
     const newScore = score + gained;
+    const newBonus = bonus + bonusGained;
     setScore(newScore);
+    setBonus(newBonus);
     setTimeout(() => {
       setFeedback(null);
       setPicked([]);
       setAttempts(0);
       if (i + 1 >= TOTAL_ROUNDS) {
-        onFinish({ score: newScore, maxScore: TOTAL_ROUNDS * POINTS_PER_ROUND, durationSec: Math.round((Date.now() - startRef.current) / 1000) });
-      } else setI(i + 1);
+        onFinish({ score: newScore, maxScore: TOTAL_ROUNDS * POINTS_PER_ROUND, durationSec: Math.round((Date.now() - startRef.current) / 1000), speedBonus: newBonus });
+      } else {
+        qStart.current = Date.now();
+        setI(i + 1);
+      }
     }, 900);
   }
 
@@ -122,7 +130,7 @@ export default function ReadingWritingGame({ onFinish }: GameProps) {
     if (feedback === "right") return;
     if (isRight) {
       setFeedback("right");
-      next(attempts === 0 ? POINTS_PER_ROUND : Math.round(POINTS_PER_ROUND / 2));
+      next(attempts === 0 ? POINTS_PER_ROUND : Math.round(POINTS_PER_ROUND / 2), attempts === 0 ? answerBonus(nowMs() - qStart.current, 5, 15000) : 0);
     } else {
       setFeedback("wrong");
       if (attempts >= 1) {
@@ -140,7 +148,10 @@ export default function ReadingWritingGame({ onFinish }: GameProps) {
     <div className="mx-auto max-w-2xl">
       <div className="mb-5 flex items-center justify-between text-sm font-bold">
         <span className="chip bg-royal-100 text-royal-800">الجولة {(i + 1).toLocaleString("ar-EG")} / {TOTAL_ROUNDS.toLocaleString("ar-EG")}</span>
-        <span className="chip bg-gold-100 text-gold-800">⭐ {score.toLocaleString("ar-EG")} نقطة</span>
+        <span className="flex gap-2">
+          <span className="chip bg-sky-100 text-sky-700">⚡ {bonus}</span>
+          <span className="chip bg-gold-100 text-gold-800">⭐ {score.toLocaleString("ar-EG")} نقطة</span>
+        </span>
       </div>
       <div className="mb-8 h-2.5 overflow-hidden rounded-full bg-slate-200">
         <div className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-royal-600 transition-all duration-500" style={{ width: `${progress}%` }} />

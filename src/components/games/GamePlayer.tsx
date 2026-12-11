@@ -6,7 +6,7 @@ import { GAME_COMPONENTS } from "@/games/components";
 import { GAME_MAP } from "@/games/registry";
 import type { BadgeDef } from "@/lib/badges";
 
-type Result = { score: number; maxScore: number; durationSec: number };
+type Result = { score: number; maxScore: number; durationSec: number; speedBonus?: number };
 
 export default function GamePlayer({ slug, title, student }: { slug: string; title: string; student: { name: string } | null }) {
   const Game = GAME_COMPONENTS[slug];
@@ -76,6 +76,11 @@ export default function GamePlayer({ slug, title, student }: { slug: string; tit
           <div className="text-xs text-slate-500">ثانية</div>
         </div>
       </div>
+      {!!result?.speedBonus && (
+        <p className="mx-auto mt-4 max-w-md rounded-2xl bg-sky-50 p-3 font-bold text-sky-800">
+          ⚡ مكافأة السرعة: +{result.speedBonus.toLocaleString("ar-EG")} نقطة — كلما أجبت أسرع ربحت أكثر!
+        </p>
+      )}
       {saved && (
         <p className={`mt-5 text-sm font-bold ${saved.ok ? "text-emerald-700" : "text-rose-700"}`}>
           {saved.msg} {saved.points !== undefined && `— مجموع نقاطك: ${saved.points.toLocaleString("ar-EG")}`}

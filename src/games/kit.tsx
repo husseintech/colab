@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { GameProps } from "./registry";
+import { answerBonus, type GameProps } from "./registry";
 import { cn } from "@/lib/utils";
 
 /* ===== أدوات مساعدة ===== */
@@ -94,9 +94,12 @@ export function ChoiceGame({ rounds, onFinish }: { rounds: Round[]; onFinish: Ga
   const [wrong, setWrong] = useState<number[]>([]);
   const [state, setState] = useState<"ask" | "right" | "reveal">("ask");
   const start = useRef(Date.now());
+  const qStart = useRef(0);
+  const [bonus, setBonus] = useState(0);
   const r = rounds[i];
 
   useEffect(() => {
+    qStart.current = Date.now();
     speak(r.say);
     return () => {
       try {
@@ -111,6 +114,7 @@ export function ChoiceGame({ rounds, onFinish }: { rounds: Round[]; onFinish: Ga
     if (state !== "ask" || wrong.includes(idx)) return;
     if (idx === r.answer) {
       setScore((s) => s + (wrong.length === 0 ? 10 : 5));
+      if (wrong.length === 0) setBonus((b) => b + answerBonus(Date.now() - qStart.current));
       setState("right");
     } else if (wrong.length >= 1) {
       setWrong([...wrong, idx]);
@@ -122,9 +126,10 @@ export function ChoiceGame({ rounds, onFinish }: { rounds: Round[]; onFinish: Ga
 
   function next() {
     if (i + 1 >= rounds.length) {
-      onFinish({ score: Math.min(100, score), maxScore: 100, durationSec: Math.round((Date.now() - start.current) / 1000) });
+      onFinish({ score: Math.min(100, score), maxScore: 100, durationSec: Math.round((Date.now() - start.current) / 1000), speedBonus: bonus });
       return;
     }
+    qStart.current = Date.now();
     setI(i + 1);
     setWrong([]);
     setState("ask");
@@ -139,7 +144,10 @@ export function ChoiceGame({ rounds, onFinish }: { rounds: Round[]; onFinish: Ga
             <span key={k} className={cn("h-3 w-3 rounded-full", k < i ? "bg-emerald-500" : k === i ? "bg-gold-500 ring-2 ring-gold-300" : "bg-slate-200")} />
           ))}
         </div>
-        <span className="chip bg-gold-100 text-gold-700">⭐ {score}</span>
+        <span className="flex gap-2">
+          <span className="chip bg-sky-100 text-sky-700">⚡ {bonus}</span>
+          <span className="chip bg-gold-100 text-gold-700">⭐ {score}</span>
+        </span>
       </div>
 
       <div className="card p-6 text-center">

@@ -32,7 +32,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
       <PageHero
         icon="🏅"
         title="لوحة المتصدرين"
-        subtitle="تُحتسب أفضل نتيجة لكل طالب في كل لعبة. تنافس شريف… وتعاون دائم!"
+        subtitle="تُحتسب أفضل نتيجة لكل طالب في كل لعبة مع مكافأة سرعة الإجابة: الأدق والأسرع يتصدّر. تنافس شريف… وتعاون دائم!"
         tone="from-gold-500 via-gold-600 to-royal-800"
         crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/leaderboard", label: "المتصدرون" }]}
       />

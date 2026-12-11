@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { GameProps } from "../registry";
+import { answerBonus, type GameProps } from "../registry";
 import { cn } from "@/lib/utils";
 import { makeCode, makeSix, problemText, solutionSteps, type Problem } from "./problems";
 import { sfx, setMuted, speakAr, stopSpeaking, primeVoices, hasArabicVoice } from "./audio";
@@ -40,6 +40,8 @@ export default function Game({ onFinish, studentName }: GameProps) {
   const [scrambling, setScrambling] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [startedAt] = useState(() => Date.now());
+  const qStart = useRef(0);
+  const [bonus, setBonus] = useState(0);
 
   // مشهد الختام
   const [seq, setSeq] = useState<Seq>("shake");
@@ -56,6 +58,7 @@ export default function Game({ onFinish, studentName }: GameProps) {
   }, []);
 
   useEffect(() => {
+    qStart.current = Date.now();
     primeVoices();
     const t = timers.current;
     return () => {
@@ -73,6 +76,8 @@ export default function Game({ onFinish, studentName }: GameProps) {
     setTyped("");
     setOk(false);
     setScrambling(false);
+    setBonus(0);
+    qStart.current = Date.now();
   }
 
   function begin() {
@@ -91,6 +96,7 @@ export default function Game({ onFinish, studentName }: GameProps) {
       sfx.correct();
       later(250, () => sfx.reveal());
       setRevealed(step + 1);
+      setBonus((x) => x + answerBonus(Date.now() - qStart.current, 8, 40000));
       setOk(true);
     } else {
       sfx.wrong();
@@ -131,6 +137,7 @@ export default function Game({ onFinish, studentName }: GameProps) {
     setStep(step + 1);
     setTyped("");
     setOk(false);
+    qStart.current = Date.now();
   }
 
   function restart() {
@@ -196,7 +203,7 @@ export default function Game({ onFinish, studentName }: GameProps) {
 
   function finish() {
     stopSpeaking();
-    onFinish({ score: Math.max(40, 100 - restarts * 15), maxScore: 100, durationSec: Math.round((Date.now() - startedAt) / 1000) });
+    onFinish({ score: Math.max(40, 100 - restarts * 15), maxScore: 100, durationSec: Math.round((Date.now() - startedAt) / 1000), speedBonus: bonus });
   }
 
   function toggleSound() {

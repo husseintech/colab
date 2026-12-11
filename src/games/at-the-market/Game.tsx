@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { GameProps } from "../registry";
+import { useEffect, useRef, useState } from "react";
+import { answerBonus, type GameProps } from "../registry";
 import { MARKET_WORDS, marketOptions, type MarketWord } from "@/lib/market-words";
 import { cn } from "@/lib/utils";
 import WordPic from "./WordPic";
@@ -106,12 +106,15 @@ function Play({ level, onFinish }: { level: 1 | 2; onFinish: GameProps["onFinish
   const [confetti, setConfetti] = useState<Piece[]>([]);
   const [tryMsg, setTryMsg] = useState(0);
   const [startedAt] = useState(() => Date.now());
+  const qStart = useRef(0);
+  const [bonus, setBonus] = useState(0);
   const r = rounds[i];
   const answerIdx = r.options.findIndex((o) => o.id === r.word.id);
   const praise = PRAISE[i % PRAISE.length];
 
   // قراءة الكلمة تلقائياً في جولات الاستماع
   useEffect(() => {
+    qStart.current = Date.now();
     if (r.mode === "listen") speakEn(r.word.en);
     return () => {
       try {
@@ -124,9 +127,10 @@ function Play({ level, onFinish }: { level: 1 | 2; onFinish: GameProps["onFinish
 
   function next() {
     if (i + 1 >= rounds.length) {
-      onFinish({ score: Math.min(100, score), maxScore: 100, durationSec: Math.round((Date.now() - startedAt) / 1000) });
+      onFinish({ score: Math.min(100, score), maxScore: 100, durationSec: Math.round((Date.now() - startedAt) / 1000), speedBonus: bonus });
       return;
     }
+    qStart.current = Date.now();
     setI(i + 1);
     setWrong([]);
     setConfetti([]);
@@ -145,6 +149,7 @@ function Play({ level, onFinish }: { level: 1 | 2; onFinish: GameProps["onFinish
     if (state !== "ask" || wrong.includes(idx)) return;
     if (idx === answerIdx) {
       setScore((s) => s + (wrong.length === 0 ? 10 : 5));
+      if (wrong.length === 0) setBonus((b) => b + answerBonus(Date.now() - qStart.current));
       setConfetti(makeConfetti());
       setState("right");
       speakEn(r.word.en);
@@ -170,7 +175,10 @@ function Play({ level, onFinish }: { level: 1 | 2; onFinish: GameProps["onFinish
             <span key={k} className={cn("h-3 w-3 rounded-full", k < i ? "bg-emerald-500" : k === i ? "bg-gold-500 ring-2 ring-gold-300" : "bg-slate-200")} />
           ))}
         </div>
-        <span className="chip bg-gold-100 text-gold-700">⭐ {score}</span>
+        <span className="flex gap-2">
+          <span className="chip bg-sky-100 text-sky-700">⚡ {bonus}</span>
+          <span className="chip bg-gold-100 text-gold-700">⭐ {score}</span>
+        </span>
       </div>
 
       {/* السؤال */}

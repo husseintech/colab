@@ -1,6 +1,7 @@
 import "server-only";
-import { and, asc, count, countDistinct, desc, eq, sql, sum } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, inArray, sql, sum } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { ensureSpeedColumn } from "./documents-server";
 import { ensureDocumentsTable } from "./documents-server";
 
 export const SETTING_KEYS = [
@@ -168,31 +169,40 @@ export async function getLeaderboard(gameSlug?: string, limit = 20) {
   const s = schema.students;
   const g = schema.gameScores;
   const db = getDb();
-  const best = db
-    .select({
-      studentId: g.studentId,
-      gameSlug: g.gameSlug,
-      best: sql<number>`max(${g.score})`.as("best"),
-    })
+  // نقاط الترتيب = النتيجة + مكافأة سرعة الإجابة في كل سؤال
+  const hasSpeed = await ensureSpeedColumn();
+  const attempts = await db
+    .select({ id: s.id, fullName: s.fullName, grade: s.grade, slug: g.gameSlug, score: g.score, bonus: hasSpeed ? g.speedBonus : sql<number>`0` })
     .from(g)
-    .where(gameSlug ? eq(g.gameSlug, gameSlug) : undefined)
-    .groupBy(g.studentId, g.gameSlug)
-    .as("best");
-  const rows = await db
-    .select({
-      id: s.id,
-      fullName: s.fullName,
-      grade: s.grade,
-      points: sql<number>`sum(${best.best})::int`,
-      badges: sql<number>`(select count(*)::int from ${schema.studentBadges} sb where sb.student_id = ${s.id})`,
-    })
-    .from(best)
-    .innerJoin(s, eq(s.id, best.studentId))
-    .where(eq(s.active, true))
-    .groupBy(s.id)
-    .orderBy(desc(sql`sum(${best.best})`), asc(s.fullName))
-    .limit(limit);
-  return rows;
+    .innerJoin(s, eq(s.id, g.studentId))
+    .where(and(eq(s.active, true), gameSlug ? eq(g.gameSlug, gameSlug) : undefined));
+  const bestPerGame = new Map<string, number>(); // studentId|slug -> أفضل نقاط ترتيب
+  const info = new Map<number, { fullName: string; grade: string }>();
+  for (const a of attempts) {
+    info.set(a.id, { fullName: a.fullName, grade: a.grade });
+    const k = `${a.id}|${a.slug}`;
+    const v = a.score + Number(a.bonus);
+    if (v > (bestPerGame.get(k) ?? -1)) bestPerGame.set(k, v);
+  }
+  const totals = new Map<number, number>();
+  for (const [k, v] of bestPerGame) {
+    const id = Number(k.split("|")[0]);
+    totals.set(id, (totals.get(id) ?? 0) + v);
+  }
+  const top = [...totals.entries()]
+    .map(([id, points]) => ({ id, points, ...info.get(id)! }))
+    .sort((a, b) => b.points - a.points || a.fullName.localeCompare(b.fullName, "ar"))
+    .slice(0, limit);
+  const ids = top.map((t) => t.id);
+  const badgeRows = ids.length
+    ? await db
+        .select({ id: schema.studentBadges.studentId, n: count() })
+        .from(schema.studentBadges)
+        .where(inArray(schema.studentBadges.studentId, ids))
+        .groupBy(schema.studentBadges.studentId)
+    : [];
+  const bm = new Map(badgeRows.map((b) => [b.id, Number(b.n)]));
+  return top.map((t) => ({ id: t.id, fullName: t.fullName, grade: t.grade, points: t.points, badges: bm.get(t.id) ?? 0 }));
 }
 
 export async function getStudentProfile(studentId: number) {

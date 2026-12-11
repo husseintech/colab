@@ -32,6 +32,21 @@ export function cleanDocument(body: Record<string, unknown>, partial: boolean) {
   return { values: v, error: "" };
 }
 
+let speedEnsured: Promise<boolean> | null = null;
+/** يضيف عمود مكافأة السرعة تلقائياً عند أول استخدام (إضافة فقط). يعيد false إن تعذّر. */
+export function ensureSpeedColumn() {
+  if (!speedEnsured) {
+    speedEnsured = getDb()
+      .execute(sql`ALTER TABLE "game_scores" ADD COLUMN IF NOT EXISTS "speed_bonus" integer DEFAULT 0 NOT NULL`)
+      .then(() => true)
+      .catch(() => {
+        speedEnsured = null;
+        return false;
+      });
+  }
+  return speedEnsured;
+}
+
 let ensured: Promise<void> | null = null;
 /**
  * يُنشئ جدول الملفات الخارجية تلقائياً عند أول استخدام إن لم يكن موجوداً
