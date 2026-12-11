@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { getStudent } from "@/lib/auth";
+import { getAdmin, getStudent } from "@/lib/auth";
 import { ok, fail } from "@/lib/api";
 import { roomTiming, COOP_GOAL } from "@/lib/rooms";
 
@@ -21,7 +21,8 @@ const shortName = (n: string) => n.split(/\s+/).slice(0, 2).join(" ");
 
 export async function GET(_req: Request, { params }: Ctx) {
   const student = await getStudent();
-  if (!student) return fail("سجّل الدخول أولاً", 401);
+  // الإدارة تعرض الغرفة على شاشة العرض/التوثيق دون الانضمام كلاعب
+  if (!student && !(await getAdmin())) return fail("سجّل الدخول أولاً", 401);
   const db = getDb();
   const [room] = await db.select().from(schema.gameRooms).where(eq(schema.gameRooms.code, (await params).code)).limit(1);
   if (!room || room.cancelled) return fail("الغرفة غير موجودة أو أُلغيت", 404);
@@ -45,8 +46,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   const rows = ((res as unknown as { rows?: PlayerRow[] }).rows ?? (res as unknown as PlayerRow[])) as PlayerRow[];
 
   const ranked = [...rows].sort((a, b) => b.pts - a.pts || b.ok - a.ok || a.ms - b.ms);
-  const me = rows.find((r) => r.student_id === student.id) ?? null;
-  const myRank = me ? ranked.findIndex((r) => r.student_id === student.id) + 1 : 0;
+  const me = rows.find((r) => r.student_id === student?.id) ?? null;
+  const myRank = me ? ranked.findIndex((r) => r.student_id === student?.id) + 1 : 0;
 
   const teams = [0, 1].map((tm) => {
     const m = rows.filter((r) => r.team === tm);
@@ -94,7 +95,7 @@ export async function GET(_req: Request, { params }: Ctx) {
       points: r.pts,
       correct: r.ok,
       avgSec: r.ok ? Math.round((r.ms / r.ok / 1000) * 10) / 10 : null,
-      me: r.student_id === student.id,
+      me: r.student_id === student?.id,
     })),
     teams,
     coop,

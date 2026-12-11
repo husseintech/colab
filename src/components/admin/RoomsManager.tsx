@@ -17,6 +17,8 @@ export default function RoomsManager() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [f, setF] = useState({ title: "", kind: "race", subject: "mixed", grade: "", count: 10, secondsPerQ: 20, startAt: "" });
+  const [docVideo, setDocVideo] = useState(false);
+  const [created, setCreated] = useState<{ code: string; doc: boolean } | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/rooms", { cache: "no-store" });
@@ -43,6 +45,7 @@ export default function RoomsManager() {
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: j.error });
     setMsg({ ok: true, text: `تم إنشاء الغرفة — رمز الدخول: ${j.code}` });
+    setCreated({ code: j.code, doc: docVideo });
     load();
   }
 
@@ -111,8 +114,21 @@ export default function RoomsManager() {
             <input type="number" min={8} max={90} className="input" value={f.secondsPerQ} onChange={(e) => set("secondsPerQ", Number(e.target.value))} />
           </div>
         </div>
+        <label className="flex items-start gap-3 rounded-2xl bg-sky-50 p-4 text-sm leading-7 text-sky-900">
+          <input type="checkbox" className="mt-1.5" checked={docVideo} onChange={(e) => setDocVideo(e.target.checked)} />
+          <span>
+            <b>🎬 توثيق هذا النشاط بالفيديو من الموقع</b>
+            <br />
+            بعد إنشاء الغرفة تفتح «شاشة العرض والتوثيق» (مناسبة للسبورة الذكية)؛ يُسجَّل اللعب بالفيديو ويُرفع تلقائياً ويُنشأ نشاط كامل في «الأنشطة الموثقة» (عنوان، وصف، مؤشرات، عدد المشاركين، التاريخ).
+          </span>
+        </label>
         {msg && <p className={cn("rounded-xl p-3 text-sm font-bold", msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>{msg.text}</p>}
-        <button className="btn-primary" disabled={busy}>{busy ? "جارٍ الإنشاء..." : "+ إنشاء الغرفة"}</button>
+        {created && (
+          <a className="btn-emerald inline-flex" target="_blank" href={`/admin/screen/${created.code}${created.doc ? "?doc=1" : ""}`}>
+            🖥️ {created.doc ? "فتح شاشة العرض والتوثيق" : "فتح شاشة العرض"}
+          </a>
+        )}
+        <div><button className="btn-primary" disabled={busy}>{busy ? "جارٍ الإنشاء..." : "+ إنشاء الغرفة"}</button></div>
       </form>
 
       <div className="card overflow-x-auto">
@@ -139,6 +155,7 @@ export default function RoomsManager() {
                   <td className="px-4 py-3">
                     <div className="flex gap-1.5">
                       <a className="rounded-lg bg-royal-50 px-2.5 py-1 text-xs font-bold text-royal-700" href={`/games/rooms/${r.code}`} target="_blank">فتح</a>
+                      <a className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700" href={`/admin/screen/${r.code}?doc=1`} target="_blank">🎬 عرض وتوثيق</a>
                       <button className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold" onClick={() => act(r.id, "PATCH", { cancelled: !r.cancelled })}>{r.cancelled ? "تفعيل" : "إلغاء"}</button>
                       <button className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600" onClick={() => act(r.id, "DELETE")}>🗑</button>
                     </div>

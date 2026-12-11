@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLeaderboard } from "@/lib/queries";
+import { getAdmin } from "@/lib/auth";
+import AdminResetButton from "@/components/games/AdminResetButton";
 import { GAMES, GAME_MAP } from "@/games/registry";
 import PageHero from "@/components/PageHero";
 import EmptyState from "@/components/EmptyState";
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: "لوحة المتصدرين" };
 export default async function Leaderboard({ searchParams }: { searchParams: Promise<{ game?: string }> }) {
   const { game } = await searchParams;
   const slug = game && GAME_MAP[game] ? game : undefined;
-  const rows = await getLeaderboard(slug, 50);
+  const [rows, admin] = await Promise.all([getLeaderboard(slug, 50), getAdmin()]);
   const podium = rows.slice(0, 3);
   const rest = rows.slice(3);
 
@@ -40,6 +42,12 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </Link>
           ))}
         </div>
+
+        {admin && (
+          <div className="mt-4">
+            <AdminResetButton game={slug ?? "all"} title={slug ? GAME_MAP[slug].title : ""} />
+          </div>
+        )}
 
         {!rows.length ? (
           <div className="mt-8">
