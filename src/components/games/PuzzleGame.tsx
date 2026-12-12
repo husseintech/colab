@@ -53,6 +53,7 @@ export default function PuzzleGame({ code }: { code: string }) {
   const boardRef = useRef<SVGSVGElement>(null);
   const audio = useRef<AudioContext | null>(null);
   const clapped = useRef(false);
+  const playRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
   const lastSent = useRef(0);
   const pending = useRef(new Map<number, { x: number | null; y: number | null; until: number }>());
@@ -89,6 +90,11 @@ export default function PuzzleGame({ code }: { code: string }) {
     if (state?.room.status !== "done" || clapped.current) return;
     clapped.current = true;
     if (audio.current) applause(audio.current);
+  }, [state?.room.status]);
+
+  // عند بدء اللعبة نُنزل الشاشة إلى اللوحة والقطع مباشرة
+  useEffect(() => {
+    if (state?.room.status === "playing") playRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [state?.room.status]);
 
   /** المتصفحات لا تسمح بالصوت إلا بعد لمسة من المستخدم */
@@ -179,7 +185,7 @@ export default function PuzzleGame({ code }: { code: string }) {
   const w = BOARD_W / s.cols;
   const h = BOARD_H / s.rows;
   const colorOf = (id: number | null) => COLORS[Math.max(0, state.players.findIndex((p) => p.id === id)) % COLORS.length];
-  // eslint-disable-next-line react-hooks/purity, react-hooks/refs
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   // eslint-disable-next-line react-hooks/refs
   const pieces = state.pieces.map((pc) => {
@@ -257,62 +263,63 @@ export default function PuzzleGame({ code }: { code: string }) {
       )}
 
       {s.status !== "waiting" && (
-        <div dir="ltr" className="mx-auto w-full" style={{ maxWidth: "min(100%, 105vh)" }}>
-          <svg ref={boardRef} viewBox={`${-vb} ${-vb} ${BOARD_W + vb * 2} ${BOARD_H + vb * 2}`} className="w-full rounded-2xl bg-amber-50 shadow-lg ring-1 ring-amber-200">
-            <rect width={BOARD_W} height={BOARD_H} fill="#fff" />
-            {(hint || s.status === "done") && (
-              <image href={s.image} width={BOARD_W} height={BOARD_H} preserveAspectRatio="xMidYMid slice" opacity={s.status === "done" ? 1 : 0.22} />
-            )}
-            {s.status === "playing" && (
-              <>
-                {pieces.map((pc) => {
-                  const t = targetOf(pc.i, s.cols, s.rows);
-                  return <path key={pc.i} transform={`translate(${t.x},${t.y})`} d={piecePath(pc.i, s.cols, s.rows, s.seed)} fill="none" stroke="#cbd5e1" strokeWidth={2} />;
-                })}
-                {pieces.filter((p) => p.p).map((pc) => {
-                  const t = targetOf(pc.i, s.cols, s.rows);
-                  return (
-                    <g key={pc.i} transform={`translate(${t.x},${t.y})`}>
-                      <Piece i={pc.i} s={s} uid={`${uid}b`} />
-                    </g>
-                  );
-                })}
-                {pieces.filter((p) => !p.p && p.x !== null && p.i !== drag?.i).map((pc) => (
-                  <g
+        <div ref={playRef} className="flex scroll-mt-24 flex-col gap-3 md:flex-row md:items-start md:justify-center">
+          {s.status === "playing" && state.joined && (
+            <div className="card order-2 p-3 md:order-none md:max-h-[calc(100vh-120px)] md:w-[34%] md:shrink-0 md:overflow-y-auto">
+              <div className="mb-2 text-center font-display font-extrabold text-royal-900">
+                {mine.length ? `قطعي (${mine.length}) — اسحب كل قطعة إلى مكانها` : "أنهيت قطعك 👏 شجّع زملاءك وساعدهم بالإشارة إلى المكان"}
+              </div>
+              <div dir="ltr" className={cn("grid items-center gap-2", mine.length > 12 ? "grid-cols-3" : "grid-cols-2")}>
+                {mine.map((pc) => (
+                  <svg
                     key={pc.i}
-                    style={{ transform: `translate(${pc.x}px, ${pc.y}px)`, transition: "transform .8s linear", cursor: pc.o === state.meId ? "grab" : "default", touchAction: "none" }}
-                    onPointerDown={pc.o === state.meId ? (e) => startDrag(e, pc.i, { x: pc.x!, y: pc.y! }) : undefined}
+                    viewBox={`${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`}
+                    className="w-full cursor-grab touch-none rounded-xl bg-slate-100 drop-shadow-md hover:bg-amber-100"
+                    onPointerDown={(e) => startDrag(e, pc.i, null)}
                   >
-                    <Piece i={pc.i} s={s} uid={`${uid}b`} color={colorOf(pc.o)} />
-                  </g>
+                    <Piece i={pc.i} s={s} uid={`${uid}t`} color={colorOf(state.meId)} />
+                  </svg>
                 ))}
-                {drag && (
-                  <g transform={`translate(${drag.x},${drag.y})`} style={{ filter: "drop-shadow(0 12px 10px rgba(0,0,0,.35))", pointerEvents: "none" }}>
-                    <Piece i={drag.i} s={s} uid={`${uid}d`} color={colorOf(state.meId)} />
-                  </g>
-                )}
-              </>
-            )}
-          </svg>
-        </div>
-      )}
-
-      {s.status === "playing" && state.joined && (
-        <div className="card p-4">
-          <div className="mb-3 text-center font-display font-extrabold text-royal-900">
-            {mine.length ? `قطعي (${mine.length}) — اسحب كل قطعة إلى مكانها` : "أنهيت قطعك 👏 شجّع زملاءك وساعدهم بالإشارة إلى المكان"}
-          </div>
-          <div dir="ltr" className="flex flex-wrap justify-center gap-2">
-            {mine.map((pc) => (
-              <svg
-                key={pc.i}
-                viewBox={`${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`}
-                className="w-24 cursor-grab touch-none drop-shadow-md sm:w-32"
-                onPointerDown={(e) => startDrag(e, pc.i, null)}
-              >
-                <Piece i={pc.i} s={s} uid={`${uid}t`} color={colorOf(state.meId)} />
-              </svg>
-            ))}
+              </div>
+            </div>
+          )}
+          <div dir="ltr" className="sticky top-24 z-10 mx-auto w-full min-w-0 md:static md:flex-1" style={{ maxWidth: "max(360px, calc((100vh - 120px) * 1.45))" }}>
+            <svg ref={boardRef} viewBox={`${-vb} ${-vb} ${BOARD_W + vb * 2} ${BOARD_H + vb * 2}`} className="w-full rounded-2xl bg-amber-50 shadow-lg ring-1 ring-amber-200">
+              <rect width={BOARD_W} height={BOARD_H} fill="#fff" />
+              {(hint || s.status === "done") && (
+                <image href={s.image} width={BOARD_W} height={BOARD_H} preserveAspectRatio="xMidYMid slice" opacity={s.status === "done" ? 1 : 0.22} />
+              )}
+              {s.status === "playing" && (
+                <>
+                  {pieces.map((pc) => {
+                    const t = targetOf(pc.i, s.cols, s.rows);
+                    return <path key={pc.i} transform={`translate(${t.x},${t.y})`} d={piecePath(pc.i, s.cols, s.rows, s.seed)} fill="none" stroke="#cbd5e1" strokeWidth={2} />;
+                  })}
+                  {pieces.filter((p) => p.p).map((pc) => {
+                    const t = targetOf(pc.i, s.cols, s.rows);
+                    return (
+                      <g key={pc.i} transform={`translate(${t.x},${t.y})`}>
+                        <Piece i={pc.i} s={s} uid={`${uid}b`} />
+                      </g>
+                    );
+                  })}
+                  {pieces.filter((p) => !p.p && p.x !== null && p.i !== drag?.i).map((pc) => (
+                    <g
+                      key={pc.i}
+                      style={{ transform: `translate(${pc.x}px, ${pc.y}px)`, transition: "transform .8s linear", cursor: pc.o === state.meId ? "grab" : "default", touchAction: "none" }}
+                      onPointerDown={pc.o === state.meId ? (e) => startDrag(e, pc.i, { x: pc.x!, y: pc.y! }) : undefined}
+                    >
+                      <Piece i={pc.i} s={s} uid={`${uid}b`} color={colorOf(pc.o)} />
+                    </g>
+                  ))}
+                  {drag && (
+                    <g transform={`translate(${drag.x},${drag.y})`} style={{ filter: "drop-shadow(0 12px 10px rgba(0,0,0,.35))", pointerEvents: "none" }}>
+                      <Piece i={drag.i} s={s} uid={`${uid}d`} color={colorOf(state.meId)} />
+                    </g>
+                  )}
+                </>
+              )}
+            </svg>
           </div>
         </div>
       )}
