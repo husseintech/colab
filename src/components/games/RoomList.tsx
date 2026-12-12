@@ -67,7 +67,7 @@ export default function RoomList() {
                 <h3 className="mt-3 font-display text-xl font-extrabold text-royal-900">{ROOM_KINDS[r.kind].icon} {r.title}</h3>
                 <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
                   <span className="chip bg-royal-50 text-royal-700">{ROOM_SUBJECTS[r.subject as keyof typeof ROOM_SUBJECTS]}</span>
-                  <span className="chip bg-slate-100">{r.count} سؤالاً</span>
+                  <span className="chip bg-slate-100">{r.count} {r.kind === "puzzle" ? "قطعة" : "سؤالاً"}</span>
                   <span className="chip bg-slate-100">{r.grade ? `الصف ${r.grade}` : "كل الصفوف"}</span>
                   <span className="chip bg-slate-100">👥 {r.players}</span>
                 </div>
