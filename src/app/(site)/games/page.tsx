@@ -27,18 +27,9 @@ export default async function GamesHub() {
           <span className="text-6xl transition group-hover:scale-110">🏁</span>
           <div className="min-w-60 flex-1">
             <div className="font-display text-2xl font-black">غرف التحدي الجماعي — جديد!</div>
-            <p className="mt-1 text-sm leading-7 opacity-90">العبوا معاً في موعد محدد: سباق السرعة، الفرق المتنافسة، وتحدي التعاون. أسئلة في الرياضيات والضرب والقسمة والعربية والإنجليزية والعلوم والقيم، والأسرع والأدق يتصدّر.</p>
+            <p className="mt-1 text-sm leading-7 opacity-90">العبوا معاً في موعد محدد: سباق السرعة، الفرق المتنافسة، وتحدي التعاون، والبازل الجماعي «ركّبها معاً». أسئلة في الرياضيات والضرب والقسمة والعربية والإنجليزية والعلوم والقيم، والأسرع والأدق يتصدّر.</p>
           </div>
           <span className="btn-gold">ادخل الغرف ←</span>
-        </Link>
-
-        <Link href="/games/puzzle" className="card group mt-4 flex flex-wrap items-center gap-5 overflow-hidden bg-gradient-to-l from-amber-500 via-orange-600 to-emerald-700 p-6 text-white transition hover:shadow-xl">
-          <span className="text-6xl transition group-hover:scale-110">🧩</span>
-          <div className="min-w-60 flex-1">
-            <div className="font-display text-2xl font-black">ركّبها معاً — البازل الجماعي</div>
-            <p className="mt-1 text-sm leading-7 opacity-90">قطف الزيتون، تنظيف المدرسة، رفع العلم… لكل طالب قطعه، ولا تكتمل اللوحة إلا بالتعاون. وفي النهاية شهادة تقدير للجميع.</p>
-          </div>
-          <span className="btn-gold">ادخل ←</span>
         </Link>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-3">

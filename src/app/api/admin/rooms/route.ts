@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const kind = str(b.kind, 10);
   const subject = str(b.subject, 10);
   const grade = str(b.grade, 20);
-  if (!(kind in ROOM_KINDS)) return fail("نوع اللعبة غير صالح");
+  if (!(kind in ROOM_KINDS) || kind === "puzzle") return fail("نوع اللعبة غير صالح");
   if (!(subject in ROOM_SUBJECTS)) return fail("المادة غير صالحة");
   if (grade && !GRADES.includes(grade)) return fail("الصف غير صالح");
   const count = Math.max(3, Math.min(30, int(b.count, 10)));

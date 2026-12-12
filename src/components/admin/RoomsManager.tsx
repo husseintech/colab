@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import PuzzleManager from "./PuzzleManager";
 import { GRADES } from "@/lib/site";
 import { ROOM_KINDS, ROOM_SUBJECTS } from "@/lib/rooms";
 import { cn } from "@/lib/utils";
@@ -73,16 +74,19 @@ export default function RoomsManager() {
         <p className="mt-1 text-slate-500">أنشئ غرفة بموعد محدد؛ يدخل الطلبة برمز الغرفة (أو من قائمة الغرف) فتبدأ اللعبة تلقائياً في الموعد ويتصدّر الأسرع والأدق.</p>
       </div>
 
-      <form onSubmit={create} className="card space-y-5 p-6">
-        <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-4">
           {(Object.keys(ROOM_KINDS) as (keyof typeof ROOM_KINDS)[]).map((k) => (
-            <button type="button" key={k} onClick={() => set("kind", k)} className={cn("rounded-2xl border-2 p-4 text-right transition", f.kind === k ? "border-royal-600 bg-royal-50" : "border-slate-200 hover:border-slate-300")}>
+            <button type="button" key={k} onClick={() => set("kind", k)} className={cn("rounded-2xl border-2 bg-white p-4 text-right transition", f.kind === k ? "border-royal-600 bg-royal-50" : "border-slate-200 hover:border-slate-300")}>
               <div className="text-3xl">{ROOM_KINDS[k].icon}</div>
               <div className="mt-1 font-extrabold text-royal-900">{ROOM_KINDS[k].label}</div>
               <div className="mt-1 text-xs leading-5 text-slate-500">{ROOM_KINDS[k].desc}</div>
             </button>
           ))}
-        </div>
+      </div>
+
+      {f.kind === "puzzle" ? <PuzzleManager /> : (
+      <>
+      <form onSubmit={create} className="card space-y-5 p-6">
         <div className="grid gap-4 md:grid-cols-3">
           <div className="md:col-span-3">
             <label className="label">عنوان الغرفة (اختياري)</label>
@@ -166,6 +170,8 @@ export default function RoomsManager() {
           </tbody>
         </table>
       </div>
+      </>
+      )}
     </div>
   );
 }

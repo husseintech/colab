@@ -47,7 +47,6 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     items: [
       { href: "/admin/students", label: "حسابات الطلبة", icon: "🎮" },
       { href: "/admin/rooms", label: "غرف التحدي الجماعي", icon: "🏁" },
-      { href: "/admin/puzzle", label: "ركّبها معاً (بازل جماعي)", icon: "🧩" },
       { href: "/admin/leaderboard", label: "المتصدرون (تصفير)", icon: "🏅" },
     ],
   },

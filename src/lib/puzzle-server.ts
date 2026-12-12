@@ -19,6 +19,7 @@ export function ensurePuzzleTables() {
         cols integer NOT NULL, rows integer NOT NULL, grade text NOT NULL DEFAULT '', seed integer NOT NULL,
         status text NOT NULL DEFAULT 'waiting', created_at timestamptz NOT NULL DEFAULT now(),
         started_at timestamptz, completed_at timestamptz, rewarded_at timestamptz, activity_id integer)`);
+      await rows(sql`ALTER TABLE puzzle_rooms ADD COLUMN IF NOT EXISTS start_at timestamptz NOT NULL DEFAULT now()`);
       await rows(sql`CREATE TABLE IF NOT EXISTS puzzle_players (
         room_id integer NOT NULL REFERENCES puzzle_rooms(id) ON DELETE CASCADE,
         student_id integer NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -43,27 +44,42 @@ export function ensurePuzzleTables() {
 
 export type RoomRow = {
   id: number; code: string; title: string; scene_title: string; image: string; cols: number; rows: number;
-  grade: string; seed: number; year: number; status: "waiting" | "playing" | "done"; seconds: number; rewarded: boolean;
+  grade: string; seed: number; year: number; status: "waiting" | "playing" | "done"; seconds: number; rewarded: boolean; msToStart: number;
 };
 
 export async function getRoom(code: string) {
   await ensurePuzzleTables();
   const [r] = await rows<RoomRow>(sql`
     select id, code, title, scene_title, image, cols, rows, grade, seed, status, extract(year from created_at)::int as year, rewarded_at is not null as rewarded,
+      least(2000000000, greatest(0, extract(epoch from (start_at - now())) * 1000))::int as "msToStart",
       coalesce(extract(epoch from (coalesce(completed_at, now()) - started_at)), 0)::int as seconds
     from puzzle_rooms where code = ${code}`);
   return r ?? null;
 }
 
-/** يوزّع قطع المنقطعين (أو غير الموزعة) على الحاضرين، ويمنح المنضم المتأخر نصيباً */
+/** تبدأ اللعبة وحدها في موعدها متى حضر طالب واحد على الأقل (المتأخرون يأخذون نصيبهم عند دخولهم) */
+export async function startIfDue(roomId: number) {
+  const [due] = await rows<{ pieces: number }>(sql`
+    select cols * rows as pieces from puzzle_rooms r where id = ${roomId} and status = 'waiting' and start_at <= now()
+      and exists (select 1 from puzzle_players p where p.room_id = r.id and p.seen_at > now() - make_interval(secs => ${ONLINE_MS / 1000}))`);
+  if (!due) return false;
+  await rows(sql`insert into puzzle_pieces (room_id, idx) select ${roomId}, g from generate_series(0, ${due.pieces - 1}::int) g on conflict do nothing`);
+  const started = await rows(sql`update puzzle_rooms set status = 'playing', started_at = now() where id = ${roomId} and status = 'waiting' returning id`);
+  if (started.length) await rebalance(roomId);
+  return true;
+}
+
+/** يوزّع قطع المنقطعين (أو غير الموزعة) على الحاضرين، ويساوي نصيب المنضم المتأخر */
 export async function rebalance(roomId: number) {
   const players = await rows<{ student_id: number; online: boolean }>(sql`
     select student_id, seen_at > now() - make_interval(secs => ${ONLINE_MS / 1000}) as online
     from puzzle_players where room_id = ${roomId} order by student_id`);
   const online = players.filter((p) => p.online).map((p) => p.student_id);
   if (!online.length) return;
-  const open = await rows<{ idx: number; owner_id: number | null }>(sql`
-    select idx, owner_id from puzzle_pieces where room_id = ${roomId} and not placed order by md5(idx::text || ':' || room_id::text)`);
+  const open = await rows<{ idx: number; owner_id: number | null; tray: boolean }>(sql`
+    select idx, owner_id, x is null as tray from puzzle_pieces where room_id = ${roomId} and not placed order by md5(idx::text || ':' || room_id::text)`);
+  // قطع الصينية في آخر القائمة لتُنقل قبل القطع الموضوعة على اللوحة
+  open.sort((a, b) => Number(a.tray) - Number(b.tray));
   const hand = new Map<number, number[]>(online.map((id) => [id, []]));
   const orphans: number[] = [];
   for (const p of open) {
@@ -72,21 +88,20 @@ export async function rebalance(roomId: number) {
     else orphans.push(p.idx);
   }
   const changes = new Map<number, number>(); // idx -> owner
-  const smallest = () => [...hand.entries()].sort((a, b) => a[1].length - b[1].length)[0];
+  const sorted = () => [...hand.entries()].sort((a, b) => a[1].length - b[1].length);
   for (const idx of orphans) {
-    const [id, list] = smallest();
+    const [id, list] = sorted()[0];
     list.push(idx);
     changes.set(idx, id);
   }
-  // من لا يملك قطعاً يأخذ من صاحب العدد الأكبر
-  for (const [id, list] of hand) {
-    if (list.length) continue;
-    const big = [...hand.entries()].sort((a, b) => b[1].length - a[1].length)[0];
-    const take = Math.floor(big[1].length / 2);
-    for (const idx of big[1].splice(0, take)) {
-      list.push(idx);
-      changes.set(idx, id);
-    }
+  for (;;) {
+    const order = sorted();
+    const [id, small] = order[0];
+    const big = order[order.length - 1][1];
+    if (big.length - small.length < 2) break;
+    const idx = big.pop()!;
+    small.push(idx);
+    changes.set(idx, id);
   }
   for (const [idx, owner] of changes) {
     await rows(sql`update puzzle_pieces set owner_id = ${owner}, x = null, y = null where room_id = ${roomId} and idx = ${idx} and not placed`);

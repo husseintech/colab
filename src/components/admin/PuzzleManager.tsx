@@ -8,13 +8,19 @@ import { PUZZLE_SCENES, PUZZLE_SIZES } from "@/lib/puzzle";
 import { GRADES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-type Room = { id: number; code: string; title: string; image: string; grade: string; status: string; pieces: number; players: number; activityId: number | null };
+type Room = { id: number; code: string; title: string; image: string; grade: string; status: string; startAt: string; pieces: number; players: number; activityId: number | null };
 type Img = { id: number; title: string; url: string };
 
+function localInput(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** إعداد غرف البازل — تظهر داخل صفحة «غرف التحدي الجماعي» */
 export default function PuzzleManager() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [images, setImages] = useState<Img[]>([]);
-  const [f, setF] = useState({ scene: "random", pieces: 20, grade: "", title: "" });
+  const [f, setF] = useState({ scene: "random", pieces: 20, grade: "", title: "", startAt: "" });
   const [imageTitle, setImageTitle] = useState("");
   const [msg, setMsg] = useState("");
 
@@ -27,6 +33,7 @@ export default function PuzzleManager() {
   }, []);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    setF((s) => ({ ...s, startAt: localInput(new Date(Date.now() + 5 * 60000)) }));
     load();
     const t = setInterval(load, 4000);
     return () => clearInterval(t);
@@ -48,11 +55,6 @@ export default function PuzzleManager() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-black text-royal-900">🧩 ركّبها معاً</h1>
-        <p className="mt-1 text-slate-500">أنشئ لوحة، وأعطِ الطلبة رمزها (من «الألعاب ← ركّبها معاً»)، وبعد دخولهم اضغط «ابدأ». عند اكتمالها تصدر الشهادات ويُعبّأ نموذج النشاط تلقائياً.</p>
-      </div>
-
       <div className="card space-y-5 p-6">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <button onClick={() => setF({ ...f, scene: "random" })} className={cn("grid min-h-28 place-items-center rounded-2xl border-2 font-extrabold", f.scene === "random" ? "border-royal-600 bg-royal-50" : "border-slate-200")}>
@@ -83,7 +85,11 @@ export default function PuzzleManager() {
           />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-4">
+          <div>
+            <label className="label">موعد البدء</label>
+            <input type="datetime-local" className="input" value={f.startAt} onChange={(e) => setF({ ...f, startAt: e.target.value })} />
+          </div>
           <div>
             <label className="label">عدد القطع</label>
             <select className="input" value={f.pieces} onChange={(e) => setF({ ...f, pieces: Number(e.target.value) })}>
@@ -102,7 +108,7 @@ export default function PuzzleManager() {
             <input className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
           </div>
         </div>
-        <button className="btn-gold px-8 py-3" onClick={() => call("/api/admin/puzzle", "POST", f)}>➕ إنشاء لوحة جديدة</button>
+        <button className="btn-gold px-8 py-3" onClick={() => (f.startAt ? call("/api/admin/puzzle", "POST", { ...f, startAt: new Date(f.startAt).toISOString() }) : setMsg("حدّد موعد البدء"))}>+ إنشاء الغرفة</button>
         {msg && <p className="font-bold text-royal-700">{msg}</p>}
       </div>
 
@@ -113,11 +119,10 @@ export default function PuzzleManager() {
             <div className="min-w-0 flex-1">
               <div className="font-extrabold text-royal-900">{r.title}</div>
               <div className="text-sm text-slate-500">
-                رمز <b className="font-mono" dir="ltr">{r.code}</b> • 👥 {r.players} • {r.pieces} قطعة • {r.status === "waiting" ? "بانتظار البدء" : r.status === "playing" ? "جارية" : "اكتملت ✓"}
+                رمز <b className="font-mono" dir="ltr">{r.code}</b> • 👥 {r.players} • {r.pieces} قطعة • {r.status === "waiting" ? `تبدأ ${new Date(r.startAt).toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" })}` : r.status === "playing" ? "جارية" : "اكتملت ✓"}
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">
-                {r.status === "waiting" && <button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-white" onClick={() => call(`/api/admin/puzzle/${r.id}`, "POST")}>▶ ابدأ</button>}
-                <Link className="rounded-lg bg-royal-50 px-3 py-1.5 text-royal-700" href={`/games/puzzle/${r.code}`} target="_blank">🖥️ عرض</Link>
+                <Link className="rounded-lg bg-royal-50 px-3 py-1.5 text-royal-700" href={`/games/rooms/${r.code}`} target="_blank">🖥️ عرض</Link>
                 {r.activityId && <Link className="rounded-lg bg-gold-100 px-3 py-1.5 text-gold-800" href="/admin/r/activities">🗂️ مراجعة النشاط ونشره</Link>}
                 <button className="rounded-lg bg-rose-50 px-3 py-1.5 text-rose-600" onClick={() => confirm("حذف الغرفة؟ (تبقى الشهادات والنشاط)") && call(`/api/admin/puzzle/${r.id}`, "DELETE")}>🗑</button>
               </div>

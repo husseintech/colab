@@ -175,7 +175,7 @@ export default function PuzzleGame({ code }: { code: string }) {
         {error || "جارٍ التحميل..."}
         {error && (
           <div className="mt-4">
-            <Link className="btn-primary" href={`/games/login?next=/games/puzzle/${code}`}>تسجيل دخول الطالب</Link>
+            <Link className="btn-primary" href={`/games/login?next=/games/rooms/${code}`}>تسجيل دخول الطالب</Link>
           </div>
         )}
       </div>
@@ -193,6 +193,8 @@ export default function PuzzleGame({ code }: { code: string }) {
     return local && local.until > now && !pc.p && pc.o === state.meId ? { ...pc, x: local.x, y: local.y } : pc;
   });
   const placed = pieces.filter((p) => p.p).length;
+  const left = Math.ceil(s.msToStart / 1000);
+  const countdown = left > 0 ? `تبدأ اللعبة بعد ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "تبدأ اللعبة الآن…";
   const mine = pieces.filter((p) => !p.p && p.o === state.meId && p.x === null && p.i !== drag?.i);
   const pad = Math.min(w, h) * 0.25;
   const vb = 30;
@@ -233,12 +235,13 @@ export default function PuzzleGame({ code }: { code: string }) {
 
       {s.status === "waiting" && (
         <div className="card p-6 text-center">
+          <p className="mb-3 font-bold text-emerald-700">{countdown}</p>
           {!state.joined && state.meId !== null ? (
             <button className="btn-gold px-10 py-4 text-xl" onClick={join}>🙋 انضم إلى الفريق</button>
           ) : (
-            <p className="font-display text-lg font-extrabold text-royal-900">⏳ في الفريق الآن {state.players.length}. ننتظر المعلم ليبدأ اللعبة…</p>
+            <p className="font-display text-lg font-extrabold text-royal-900">⏳ في الفريق الآن {state.players.length}. استعدوا!</p>
           )}
-          {state.meId === null && !state.isAdmin && <Link className="btn-primary mt-4" href={`/games/login?next=/games/puzzle/${code}`}>تسجيل دخول الطالب</Link>}
+          {state.meId === null && !state.isAdmin && <Link className="btn-primary mt-4" href={`/games/login?next=/games/rooms/${code}`}>تسجيل دخول الطالب</Link>}
         </div>
       )}
 

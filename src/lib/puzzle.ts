@@ -22,7 +22,7 @@ export const ONLINE_MS = 25000;
 export type PuzzleStatus = "waiting" | "playing" | "done";
 
 export type PuzzleState = {
-  room: { code: string; title: string; sceneTitle: string; image: string; cols: number; rows: number; status: PuzzleStatus; grade: string; seed: number; seconds: number };
+  room: { code: string; title: string; sceneTitle: string; image: string; cols: number; rows: number; status: PuzzleStatus; grade: string; seed: number; seconds: number; msToStart: number };
   meId: number | null;
   joined: boolean;
   isAdmin: boolean;

@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getAdmin, getStudent } from "@/lib/auth";
 import { ok, fail } from "@/lib/api";
-import { finishIfComplete, getRoom, rebalance, rows, serialFor } from "@/lib/puzzle-server";
+import { finishIfComplete, getRoom, rebalance, rows, serialFor, startIfDue } from "@/lib/puzzle-server";
 import { ONLINE_MS, type PuzzleState } from "@/lib/puzzle";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   if (!room) return fail("الغرفة غير موجودة", 404);
 
   if (student) await rows(sql`update puzzle_players set seen_at = now() where room_id = ${room.id} and student_id = ${student.id}`);
-  if (room.status === "playing") {
+  if (room.status === "waiting" && room.msToStart === 0 && (await startIfDue(room.id))) {
+    room = (await getRoom(code))!;
+  } else if (room.status === "playing") {
     const [stale] = await rows(sql`
       select 1 as x from puzzle_pieces pc left join puzzle_players p on p.room_id = pc.room_id and p.student_id = pc.owner_id
       where pc.room_id = ${room.id} and not pc.placed
@@ -39,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   const state: PuzzleState = {
     room: {
       code: room.code, title: room.title, sceneTitle: room.scene_title, image: room.image, cols: room.cols, rows: room.rows,
-      status: room.status, grade: room.grade, seed: room.seed, seconds: room.seconds,
+      status: room.status, grade: room.grade, seed: room.seed, seconds: room.seconds, msToStart: room.msToStart,
     },
     meId: student?.id ?? null,
     joined: !!student && players.some((p) => p.id === student.id),
