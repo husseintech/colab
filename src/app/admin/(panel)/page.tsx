@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { count, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { getAdmin } from "@/lib/auth";
 import { getStats, getSectionCounts } from "@/lib/queries";
 import { SECTIONS } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
+  const admin = await getAdmin();
   const db = getDb();
   const [stats, counts, [pt], [pv], [ps], [st], [sr]] = await Promise.all([
     getStats(),
@@ -34,6 +36,18 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
+      {admin && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 border-r-4 border-gold-400 p-5">
+          <div>
+            <div className="font-display text-xl font-extrabold text-royal-900">👋 أهلاً وسهلاً، {admin.name}</div>
+            <p className="mt-1 text-sm text-slate-500">
+              أنت داخل الآن إلى لوحة الإدارة بحساب: <b dir="ltr" className="inline-block text-royal-800">{admin.username}</b>
+            </p>
+          </div>
+          <Link href="/admin/admins" className="btn-ghost">✏️ تعديل الاسم</Link>
+        </div>
+      )}
+
       <div>
         <h1 className="font-display text-3xl font-black text-royal-900">📊 لوحة المعلومات</h1>
         <p className="mt-1 text-slate-500">نظرة شاملة على مبادرة قيمة التعاون.</p>

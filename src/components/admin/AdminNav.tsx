@@ -69,7 +69,10 @@ export default function AdminNav({ name }: { name: string }) {
   return (
     <>
       <div className="no-print flex items-center justify-between bg-royal-950 px-4 py-3 text-white lg:hidden">
-        <span className="font-display font-extrabold">لوحة الإدارة</span>
+        <div className="min-w-0">
+          <div className="font-display font-extrabold">لوحة الإدارة</div>
+          <div className="truncate text-xs text-royal-300">مرحباً، {name}</div>
+        </div>
         <button onClick={() => setOpen((o) => !o)} className="rounded-lg px-3 py-1 ring-1 ring-white/30">☰</button>
       </div>
       <aside
