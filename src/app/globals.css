@@ -321,3 +321,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .zq-shake, .zq-rays, .zq-wing-l, .zq-wing-r, .zq-blink, .zq-talk, .zq-bob, .zq-bob-fast { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
 }
+
+/* قصاصات الاحتفال في لعبة «ركّبها معاً» */
+.puzzle-confetti {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  z-index: 50;
+  pointer-events: none;
+  animation: puzzle-fall 3.5s linear 2 both;
+}
+@keyframes puzzle-fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-confetti {
+    display: none;
+  }
+}

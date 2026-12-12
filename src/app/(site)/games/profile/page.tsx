@@ -5,6 +5,7 @@ import { getStudent } from "@/lib/auth";
 import { getStudentProfile } from "@/lib/queries";
 import { BADGES } from "@/lib/badges";
 import { GAME_MAP } from "@/games/registry";
+import StudentAwards from "@/components/games/StudentAwards";
 import PageHero from "@/components/PageHero";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -34,6 +35,8 @@ export default async function Profile() {
             </div>
           ))}
         </div>
+
+        <StudentAwards studentId={student.id} />
 
         <div className="card p-6">
           <h2 className="font-display text-xl font-extrabold text-royal-900">🎖️ شاراتي</h2>

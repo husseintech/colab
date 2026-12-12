@@ -248,7 +248,7 @@ export default function StudentsManager() {
               filtered.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-mono" dir="ltr">{s.username}</td>
-                  <td className="px-4 py-3 font-semibold">{s.fullName}</td>
+                  <td className="px-4 py-3 font-semibold"><a className="text-royal-700 hover:underline" href={`/admin/students/${s.id}`} title="صفحة الطالب">{s.fullName}</a></td>
                   <td className="px-4 py-3">{s.grade || "—"}</td>
                   <td className="px-4 py-3 font-bold text-gold-700">{s.points}</td>
                   <td className="px-4 py-3">{s.games}</td>
