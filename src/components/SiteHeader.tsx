@@ -40,12 +40,38 @@ function useStudentName() {
   return name;
 }
 
+function useAdminName() {
+  const pathname = usePathname();
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/admin/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => alive && setName(j?.admin?.name ?? null))
+      .catch(() => alive && setName(null));
+    return () => {
+      alive = false;
+    };
+  }, [pathname]);
+  return name;
+}
+
+/** الاسم الأول للترحيب، مع إبقاء الأسماء المركبة (عبد الله، أبو أحمد) و«إدارة المدرسة» كاملة */
+function greetingName(full: string) {
+  const [first, second] = full.trim().split(/\s+/);
+  return second && ["عبد", "أبو", "ابو", "إدارة"].includes(first) ? `${first} ${second}` : first;
+}
+
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const studentName = useStudentName();
   const studentHref = studentName ? "/games" : "/games/login";
   const studentLabel = studentName ? `🎮 أهلاً ${studentName.split(" ")[0]}` : "🎒 دخول الطلبة";
+  const adminName = useAdminName();
+  const adminLabel = adminName ? `🛡️ أهلاً ${greetingName(adminName)}` : "🛡️ دخول الإدارة";
+  // على الهاتف لا يتسع الشريط لزرين: يظهر ترحيب المدير مكان زر الطلبة إن لم يكن هناك طالب داخل
+  const adminOnTop = Boolean(adminName) && !studentName;
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -75,13 +101,19 @@ export default function SiteHeader() {
           <Link href={studentHref} className="ms-2 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-400">
             {studentLabel}
           </Link>
-          <Link href="/admin" className="rounded-lg bg-gold-400 px-3 py-2 text-sm font-bold text-royal-950 hover:bg-gold-300">
-            🛡️ دخول الإدارة
+          <Link href="/admin" className="whitespace-nowrap rounded-lg bg-gold-400 px-3 py-2 text-sm font-bold text-royal-950 hover:bg-gold-300">
+            {adminLabel}
           </Link>
         </nav>
 
-        <Link href={studentHref} className="ms-auto rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-white lg:hidden">
-          {studentLabel}
+        <Link
+          href={adminOnTop ? "/admin" : studentHref}
+          className={cn(
+            "ms-auto whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold lg:hidden",
+            adminOnTop ? "bg-gold-400 text-royal-950" : "bg-emerald-500 text-white",
+          )}
+        >
+          {adminOnTop ? adminLabel : studentLabel}
         </Link>
         <button
           className="rounded-lg p-2 ring-1 ring-white/20 lg:hidden"
@@ -110,7 +142,7 @@ export default function SiteHeader() {
             {studentLabel}
           </Link>
           <Link href="/admin" onClick={() => setOpen(false)} className="mt-2 block rounded-lg bg-gold-400 px-3 py-2.5 text-center font-bold text-royal-950">
-            🛡️ دخول الإدارة
+            {adminLabel}
           </Link>
         </nav>
       )}
