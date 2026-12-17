@@ -126,7 +126,7 @@ export default function ActivitySheet({
         {imgs.length > 0 && (
           <div className="avoid-break">
             <h3 className="mb-1.5 font-display text-[14px] font-extrabold" style={{ color: color.dark }}>📷 من صور النشاط</h3>
-            <PhotoRows images={imgs.map(printImg)} />
+            <PhotoRows images={imgs.map((u) => printImg(u))} />
             {moreImages > 0 && (
               <p className="mt-1 text-[10.5px] text-slate-500">و{moreImages.toLocaleString("ar-EG")} صورة أخرى متاحة عبر رمز QR.</p>
             )}
