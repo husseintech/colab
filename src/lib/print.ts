@@ -23,9 +23,14 @@ export async function qrSvg(url: string, dark = "#121a3d") {
   });
 }
 
-/** صورة مصغرة مضغوطة للطباعة عبر مُحسِّن الصور في Next (تقلل حجم ملف PDF كثيراً) */
+/**
+ * صورة للطباعة. الصور المستضافة على جوجل (درايف) تُحمَّل مباشرة من متصفح المستخدم بحجم مناسب،
+ * لأن جلبها من خوادم Vercel عبر مُحسِّن Next تحجبه جوجل (429/403) عند كثرة الطلبات فتظهر المجلة بلا صور.
+ * بقية الصور تمر عبر مُحسِّن Next لتقليل حجم ملف PDF.
+ */
 export function printImg(src: string, w = 640) {
   const u = toImageUrl(src);
   if (!/^https?:\/\//.test(u)) return u;
+  if (/^https:\/\/lh3\.googleusercontent\.com\//.test(u)) return u.replace(/=w\d+$/, `=w${Math.max(w, 1000)}`);
   return `/_next/image?url=${encodeURIComponent(u)}&w=${w}&q=75`; // Next 16 يقبل افتراضياً الجودة 75 فقط
 }

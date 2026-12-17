@@ -31,7 +31,10 @@ export function toEmbedUrl(url: string): { type: "iframe" | "video"; src: string
 /** يحوّل رابط صورة على جوجل درايف إلى رابط عرض مباشر */
 export function toImageUrl(url: string) {
   const u = url.trim();
-  const gd = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);
+  // أشكال روابط جوجل درايف: file/d/ID · open?id=ID · uc?id=ID · uc?export=view&id=ID · thumbnail?id=ID · docs.google.com/uc?id=ID
+  const gd =
+    u.match(/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/)([\w-]{10,})/) ??
+    u.match(/(?:drive|docs)\.google\.com\/[\w/]*?(?:open|uc|thumbnail)\?(?:[^#\s]*&)?id=([\w-]{10,})/);
   if (gd) return `https://lh3.googleusercontent.com/d/${gd[1]}=w1200`;
   return u;
 }
