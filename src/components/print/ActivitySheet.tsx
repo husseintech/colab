@@ -1,6 +1,6 @@
 import type { schema } from "@/db";
 import { DOMAINS, SECTION_MAP, SITE, type DomainKey, type SectionKey } from "@/lib/site";
-import { formatDate, lines } from "@/lib/utils";
+import { formatDate, lines, toImageUrl } from "@/lib/utils";
 import { printImg } from "@/lib/print";
 import { DOC_KINDS } from "@/lib/documents";
 import OfficialHeader from "./OfficialHeader";
@@ -126,7 +126,7 @@ export default function ActivitySheet({
         {imgs.length > 0 && (
           <div className="avoid-break">
             <h3 className="mb-1.5 font-display text-[14px] font-extrabold" style={{ color: color.dark }}>📷 من صور النشاط</h3>
-            <PhotoRows images={imgs.map((u) => printImg(u))} />
+            <PhotoRows images={imgs.map((u) => ({ src: printImg(u), raw: toImageUrl(u) }))} />
             {moreImages > 0 && (
               <p className="mt-1 text-[10.5px] text-slate-500">و{moreImages.toLocaleString("ar-EG")} صورة أخرى متاحة عبر رمز QR.</p>
             )}
