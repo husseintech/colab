@@ -1,23 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
 import type { schema } from "@/db";
 import { DOMAINS, SECTION_MAP, SITE, type DomainKey, type SectionKey } from "@/lib/site";
 import { formatDate, lines } from "@/lib/utils";
 import { printImg } from "@/lib/print";
 import { DOC_KINDS } from "@/lib/documents";
 import OfficialHeader from "./OfficialHeader";
+import PhotoRows from "./PhotoRows";
 import { DOMAIN_HEX, reportNo } from "./theme";
 
 type Activity = typeof schema.activities.$inferSelect;
 type Doc = typeof schema.documents.$inferSelect;
-
-const GRID: Record<number, { cols: string; h: string }> = {
-  1: { cols: "grid-cols-1", h: "h-[60mm]" },
-  2: { cols: "grid-cols-2", h: "h-[46mm]" },
-  3: { cols: "grid-cols-3", h: "h-[36mm]" },
-  4: { cols: "grid-cols-2", h: "h-[36mm]" },
-  5: { cols: "grid-cols-3", h: "h-[32mm]" },
-  6: { cols: "grid-cols-3", h: "h-[32mm]" },
-};
 
 /**
  * صفحة A4 لنشاط واحد.
@@ -47,7 +38,6 @@ export default function ActivitySheet({
   const color = DOMAIN_HEX[a.domain as DomainKey] ?? DOMAIN_HEX.planning;
   const indicators = lines(a.indicators);
   const imgs = a.imageUrls.slice(0, Math.max(0, maxImages));
-  const grid = GRID[Math.min(imgs.length, 6)] ?? GRID[4];
   const moreImages = a.imageUrls.length - imgs.length;
   const mag = variant === "magazine";
 
@@ -136,17 +126,7 @@ export default function ActivitySheet({
         {imgs.length > 0 && (
           <div className="avoid-break">
             <h3 className="mb-1.5 font-display text-[14px] font-extrabold" style={{ color: color.dark }}>📷 من صور النشاط</h3>
-            <div className={`grid gap-2 ${grid.cols}`}>
-              {imgs.map((src, i) => (
-                <img
-                  key={i}
-                  src={printImg(src)}
-                  alt=""
-                  className={`${grid.h} w-full rounded-lg object-cover ring-1 ring-slate-200`}
-                  referrerPolicy="no-referrer"
-                />
-              ))}
-            </div>
+            <PhotoRows images={imgs.map(printImg)} />
             {moreImages > 0 && (
               <p className="mt-1 text-[10.5px] text-slate-500">و{moreImages.toLocaleString("ar-EG")} صورة أخرى متاحة عبر رمز QR.</p>
             )}
