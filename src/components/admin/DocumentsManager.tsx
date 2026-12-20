@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
+import { fileContentType } from "@/lib/content-type";
 import { DOC_KINDS, DOC_PLACEMENTS, DOC_TYPE_ICON, docType, formatBytes } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,7 @@ export default function DocumentsManager({
         const safe = f.name.replace(/[^\w.\-]+/g, "_") || "file";
         const blob = await upload(`documents/${safe}`, f, {
           access: "public",
+          contentType: fileContentType(f),
           handleUploadUrl: "/api/admin/upload",
           multipart: f.size > 20 * 1024 * 1024,
           onUploadProgress: ({ percentage }) => setStatus((s) => ({ ...s, text: `جارٍ رفع ${i + 1}/${files.length}: ${Math.round(percentage)}%` })),
@@ -82,7 +84,7 @@ export default function DocumentsManager({
         await create({
           title,
           url: blob.url,
-          mimeType: f.type,
+          mimeType: fileContentType(f),
           sizeBytes: f.size,
           kind,
           placement: kind === "plan" ? "after_intro" : typeof filter === "number" ? "activity" : "appendix",
