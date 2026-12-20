@@ -2,13 +2,14 @@
 
 import { useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
+import { fileContentType } from "@/lib/content-type";
 
 /** رفع صورة مباشرة من المتصفح إلى Google Drive؛ يعيد رابط Drive. null = الحساب غير مربوط بعد */
 async function uploadToDrive(f: File, onProgress: (pct: number) => void): Promise<string | null> {
   const s = await fetch("/api/admin/drive/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: f.name, type: f.type, size: f.size }),
+    body: JSON.stringify({ name: f.name, type: fileContentType(f), size: f.size }),
   });
   const j = (await s.json().catch(() => ({}))) as { uploadUrl?: string; error?: string };
   if (s.status === 409) return null;
@@ -59,6 +60,7 @@ export default function MediaUploader({ kind, onUploaded }: { kind: "image" | "v
         const safe = f.name.replace(/[^\w.\-]+/g, "_") || `${kind}`;
         const blob = await upload(`${kind}s/${safe}`, f, {
           access: "public",
+          contentType: fileContentType(f),
           handleUploadUrl: "/api/admin/upload",
           multipart: f.size > 20 * 1024 * 1024,
           onUploadProgress: ({ percentage }) =>
