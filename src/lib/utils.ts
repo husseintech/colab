@@ -39,6 +39,15 @@ export function toImageUrl(url: string) {
   return u;
 }
 
+/** رابط تنزيل مباشر لملف على جوجل درايف (رابط /view يعيد صفحة لا ملفاً)؛ بقية الروابط كما هي */
+export function driveDownloadUrl(url: string) {
+  const u = url.trim();
+  const gd =
+    u.match(/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/)([\w-]{10,})/) ??
+    u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#\s]*&)?id=([\w-]{10,})/);
+  return gd ? `https://drive.google.com/uc?export=download&id=${gd[1]}` : u;
+}
+
 export function lines(s: string | null | undefined) {
   return (s ?? "")
     .split(/\r?\n/)

@@ -4,7 +4,7 @@ export default function GoogleDriveCard({ configured, connected, flash }: { conf
     flash === "ok" ? "✓ تم الربط بنجاح" : flash === "denied" ? "لم تُمنح الموافقة" : flash === "error" ? "تعذّر إكمال الربط، حاول مجدداً" : "";
   return (
     <div className="card mb-6 p-5">
-      <h2 className="mb-1 font-display text-lg font-extrabold text-royal-900">☁️ رفع الصور إلى Google Drive</h2>
+      <h2 className="mb-1 font-display text-lg font-extrabold text-royal-900">☁️ رفع الصور والملفات إلى Google Drive</h2>
       {!configured ? (
         <p className="text-sm leading-7 text-slate-600">
           غير مُفعّل: يلزم إضافة <code dir="ltr">GOOGLE_CLIENT_ID</code> و<code dir="ltr">GOOGLE_CLIENT_SECRET</code> في إعدادات Vercel أولاً.
@@ -13,8 +13,8 @@ export default function GoogleDriveCard({ configured, connected, flash }: { conf
         <>
           <p className="mb-3 text-sm leading-7 text-slate-600">
             {connected
-              ? "الحساب مربوط: الصور المرفوعة من لوحة الإدارة تُحفظ تلقائياً في Google Drive (مجلد «قيمة التعاون - ملفات المنصة»)."
-              : "الحساب غير مربوط بعد: تُرفع الصور حالياً إلى مخزن Vercel. اربط الحساب لتُحفظ في Drive."}
+              ? "الحساب مربوط: الصور والملفات المرفوعة من لوحة الإدارة تُحفظ تلقائياً في Google Drive (مجلد «قيمة التعاون - ملفات المنصة»)."
+              : "الحساب غير مربوط بعد: الرفع المباشر متوقف. اربط الحساب لتُحفظ الصور والملفات في Drive."}
           </p>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- مسار API يعيد التوجيه إلى Google */}
           <a href="/api/admin/google/connect" className="btn-primary">
