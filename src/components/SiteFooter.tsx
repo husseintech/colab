@@ -41,6 +41,7 @@ export default function SiteFooter() {
             <li><Link href="/games/leaderboard" className="hover:text-gold-300">🏅 لوحة المتصدرين</Link></li>
             <li><Link href="/portfolio/shura-platform" className="hover:text-gold-300">💬 منبر الشورى الطلابي</Link></li>
             <li><Link href="/verify" className="hover:text-gold-300">📜 التحقق من شهادة</Link></li>
+            <li><Link href="/privacy" className="hover:text-gold-300">🛡️ سياسة الخصوصية</Link></li>
             <li><Link href="/admin" className="hover:text-gold-300">🔐 لوحة الإدارة</Link></li>
           </ul>
         </div>
