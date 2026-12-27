@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
+import { uploadToDrive } from "@/lib/drive-upload";
 import WordPic from "@/games/at-the-market/WordPic";
 import { ROOM_KINDS, ROOM_SUBJECTS, TEAM_NAMES, type Phase } from "@/lib/rooms";
 import { DOMAINS, SECTIONS, SECTION_MAP, type SectionKey } from "@/lib/site";
@@ -158,14 +158,8 @@ export default function RoomScreen({ code, docDefault }: { code: string; docDefa
       const blob = new Blob(chunks.current, { type: "video/webm" });
       if (blob.size < 10_000) throw new Error("لم يُسجَّل أي محتوى");
       const file = new File([blob], `room-${code}.webm`, { type: "video/webm" });
-      const up = await upload(`videos/room-${code}.webm`, file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/upload",
-        contentType: "video/webm",
-        multipart: file.size > 20 * 1024 * 1024,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
-      });
-      await saveActivity([up.url]);
+      const url = await uploadToDrive(file, (percentage) => setProgress(Math.round(percentage)));
+      await saveActivity([url]);
     } catch (e) {
       setRec("error");
       setMsg(`تعذّر رفع الفيديو: ${(e as Error).message}. يمكنك حفظ النشاط بدون فيديو ثم رفع الفيديو يدوياً من «الأنشطة الموثقة».`);

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
 import { fileContentType } from "@/lib/content-type";
+import { uploadToDrive } from "@/lib/drive-upload";
 import { DOC_KINDS, DOC_PLACEMENTS, DOC_TYPE_ICON, docType, formatBytes } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 
@@ -71,19 +71,14 @@ export default function DocumentsManager({
     try {
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        const safe = f.name.replace(/[^\w.\-]+/g, "_") || "file";
-        const blob = await upload(`documents/${safe}`, f, {
-          access: "public",
-          contentType: fileContentType(f),
-          handleUploadUrl: "/api/admin/upload",
-          multipart: f.size > 20 * 1024 * 1024,
-          onUploadProgress: ({ percentage }) => setStatus((s) => ({ ...s, text: `جارٍ رفع ${i + 1}/${files.length}: ${Math.round(percentage)}%` })),
-        });
+        const url = await uploadToDrive(f, (percentage) =>
+          setStatus((s) => ({ ...s, text: `جارٍ رفع ${i + 1}/${files.length}: ${Math.round(percentage)}%` })),
+        );
         const title = f.name.replace(/\.[^.]+$/, "");
         const kind = asPlan ? "plan" : guessKind(f.name, f.type);
         await create({
           title,
-          url: blob.url,
+          url,
           mimeType: fileContentType(f),
           sizeBytes: f.size,
           kind,

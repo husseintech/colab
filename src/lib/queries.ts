@@ -57,7 +57,7 @@ export async function getStats() {
     db.select({ n: count() }).from(schema.certificates),
     db.select({ n: countDistinct(schema.gameScores.studentId) }).from(schema.gameScores),
     db.select({ n: count() }).from(schema.volunteers).where(eq(schema.volunteers.status, "approved")),
-    db.select({ n: sum(schema.activities.participantsCount) }).from(schema.activities),
+    db.select({ n: sum(schema.activities.participantsCount) }).from(schema.activities).where(eq(schema.activities.published, true)),
   ]);
   return {
     activities: a.n,
