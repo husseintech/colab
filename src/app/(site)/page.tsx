@@ -27,7 +27,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ===== الواجهة: حلقة التعاون ===== */}
-      <div className="relative isolate overflow-x-clip" data-cursor-label>
+      <div className="relative isolate overflow-x-clip">
         {/* صورة المدرسة: كاملة الوضوح من الأعلى وتذوب في بياض الصفحة نحو الأسفل */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/school.webp" alt="" fetchPriority="high" className="hero-school" />

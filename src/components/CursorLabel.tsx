@@ -2,14 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-/** لا تظهر البطاقة فوق ما يُضغط أو يُكتب فيه حتى لا تحجبه */
-const INTERACTIVE = "a,button,input,textarea,select,label,iframe,video,.cursor-pointer";
-/** مدة ظهور البطاقة في أي مكان بعد أول حركة للماوس عند دخول الموقع */
-const WELCOME_MS = 5000;
+/** الأماكن الوحيدة التي تختفي فيها البطاقة: الكتابة والفيديو */
+const HIDE_OVER = "input,textarea,select,iframe,video";
 
 /**
  * بطاقة «مبادرة التعاون | المنصور» التي ترافق مؤشر الماوس.
- * تظهر عند الدخول، ثم في واجهة الرئيسية ورؤوس الصفحات (العناصر الموسومة data-cursor-label) وتختفي في مناطق القراءة.
+ * تبقى ظاهرة في كل صفحات الموقع، ولا تختفي إلا فوق حقول الكتابة والفيديو وأثناء السحب (كقطع البازل).
  * السهم نفسه مؤشر أصلي من المتصفح (globals.css) فلا يتأخر عن اليد. لا تعمل على شاشات اللمس.
  */
 export default function CursorLabel() {
@@ -19,19 +17,18 @@ export default function CursorLabel() {
     const el = ref.current;
     if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, first = 0;
-    let target: Element | null = null;
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+    let started = false;
 
     const draw = () => {
-      const k = still ? 1 : 0.22;
+      const k = still ? 1 : 0.28;
       x += (tx - x) * k;
       y += (ty - y) * k;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(draw) : 0;
     };
-    const refresh = () => {
-      const zone = Boolean(target?.closest("[data-cursor-label]")) || Date.now() - first < WELCOME_MS;
-      el.dataset.on = String(zone && !target?.closest(INTERACTIVE));
+    const show = (on: boolean) => {
+      el.dataset.on = String(on);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -39,29 +36,25 @@ export default function CursorLabel() {
       // أسفل السهم، وتنقلب إلى الجهة الأخرى عند حافة الشاشة
       tx = e.clientX + 20 + w > innerWidth - 8 ? e.clientX - w - 10 : e.clientX + 20;
       ty = e.clientY + 24 + h > innerHeight - 8 ? e.clientY - h - 10 : e.clientY + 24;
-      if (!first) {
-        first = Date.now();
+      if (!started) {
+        started = true;
         x = tx;
         y = ty;
-        timer = window.setTimeout(refresh, WELCOME_MS + 50);
       }
-      target = e.target as Element;
-      refresh();
+      show(e.buttons === 0 && !(e.target as Element).closest?.(HIDE_OVER));
       if (!raf) raf = requestAnimationFrame(draw);
     };
-    let timer = 0;
-    // الصفحة قد تتحرك تحت المؤشر دون أن يتحرك هو
-    const hide = () => { el.dataset.on = "false"; };
+    const leave = () => show(false);
 
+    // pointerover يلتقط الدخول إلى الفيديو المضمّن، وتغيّر ما تحت المؤشر أثناء التمرير
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("scroll", hide, { passive: true });
-    document.documentElement.addEventListener("pointerleave", hide);
+    window.addEventListener("pointerover", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(timer);
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", hide);
-      document.documentElement.removeEventListener("pointerleave", hide);
+      window.removeEventListener("pointerover", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
     };
   }, []);
 
