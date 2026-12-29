@@ -48,6 +48,8 @@ export default function RingArms({ domains, gap = "#fff", onSelect }: { domains:
   );
   return (
     <svg viewBox="0 0 500 500" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+      {/* إطار موحّد يفصل الحلقة عن الصورة خلفها */}
+      <circle className="ring-late" cx={RING_C} cy={RING_C} r={RING_R} stroke={gap} strokeWidth={W + 14} fill="none" />
       {[3, 2, 1, 0].map((i) => arm(i))}
       {arm(3, true)}
     </svg>

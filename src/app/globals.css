@@ -204,6 +204,43 @@ body {
   }
 }
 
+/* صورة المدرسة خلف واجهة الرئيسية */
+.hero-school {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 21rem;
+  object-fit: cover;
+  object-position: 34% 40%;
+  pointer-events: none;
+  user-select: none;
+  /* على الهاتف: الصورة فوق العنوان ثم تذوب قبله */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.35) 58%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.35) 58%, transparent 92%);
+}
+@media (min-width: 40rem) {
+  .hero-school { height: 28rem; }
+}
+@media (min-width: 64rem) {
+  .hero-school {
+    height: min(100%, 48rem);
+    object-position: 50% 30%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.82) 18%, rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0.2) 64%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.82) 18%, rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0.2) 64%, transparent 88%);
+  }
+  /* بياض ناعم خلف العنوان والنص ليبقيا واضحين فوق الصورة */
+  .hero-veil { position: relative; }
+  .hero-veil::before {
+    content: "";
+    position: absolute;
+    inset: -3rem -5rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.45) 55%, transparent);
+    pointer-events: none;
+  }
+}
+
 /* زخرفة خلفية خفيفة مستوحاة من الأنماط الهندسية الإسلامية */
 .bg-pattern {
   position: relative;

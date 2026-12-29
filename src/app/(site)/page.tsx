@@ -27,13 +27,16 @@ export default async function HomePage() {
   return (
     <>
       {/* ===== الواجهة: حلقة التعاون ===== */}
-      <div className="overflow-x-clip" data-cursor-label>
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-10 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <div>
+      <div className="relative isolate overflow-x-clip" data-cursor-label>
+        {/* صورة المدرسة: كاملة الوضوح من الأعلى وتذوب في بياض الصفحة نحو الأسفل */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/school.webp" alt="" fetchPriority="high" className="hero-school" />
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-44 sm:pt-52 lg:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div className="hero-veil">
           <h1 className="text-balance font-display text-[2.6rem] font-bold leading-[1.3] text-royal-900 sm:text-6xl sm:leading-[1.25] xl:text-7xl xl:leading-[1.22]">
             {settings.hero_title}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-9 text-slate-600">{settings.hero_subtitle}</p>
+          <p className="mt-6 max-w-xl text-lg font-medium leading-9 text-royal-900">{settings.hero_subtitle}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/portfolio" className="btn-primary px-7 py-3.5">تصفّح سجل الإنجاز</Link>
             <Link href="/games" className="btn-ghost px-7 py-3.5">العب وتعلّم</Link>
