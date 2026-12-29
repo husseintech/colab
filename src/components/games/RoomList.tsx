@@ -9,8 +9,8 @@ type R = { code: string; title: string; kind: keyof typeof ROOM_KINDS; subject: 
 
 const PHASE: Record<string, { t: string; c: string }> = {
   waiting: { t: "⏳ لم تبدأ", c: "bg-amber-100 text-amber-800" },
-  question: { t: "🔴 جارية الآن", c: "bg-rose-100 text-rose-700" },
-  reveal: { t: "🔴 جارية الآن", c: "bg-rose-100 text-rose-700" },
+  question: { t: "جارية الآن", c: "bg-rose-100 text-rose-700" },
+  reveal: { t: "جارية الآن", c: "bg-rose-100 text-rose-700" },
   finished: { t: "انتهت", c: "bg-slate-200 text-slate-600" },
 };
 
@@ -42,7 +42,7 @@ export default function RoomList() {
           if (code.trim()) router.push(`/games/rooms/${code.trim()}`);
         }}
       >
-        <span className="font-display text-lg font-extrabold text-royal-900">🔑 لديك رمز غرفة؟</span>
+        <span className="font-display text-lg font-extrabold text-royal-900">لديك رمز غرفة؟</span>
         <input className="input w-44 text-center text-xl font-black tracking-widest" dir="ltr" inputMode="numeric" maxLength={5} placeholder="12345" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
         <button className="btn-primary">ادخل</button>
       </form>
@@ -59,7 +59,7 @@ export default function RoomList() {
           {rooms.map((r) => {
             const p = PHASE[r.phase];
             return (
-              <Link key={r.code} href={`/games/rooms/${r.code}`} className="card group p-5 transition hover:-translate-y-1 hover:shadow-xl">
+              <Link key={r.code} href={`/games/rooms/${r.code}`} className="card group p-5">
                 <div className="flex items-center justify-between">
                   <span className={`chip ${p.c}`}>{p.t}</span>
                   <span className="font-mono text-sm text-slate-400" dir="ltr">#{r.code}</span>
@@ -69,12 +69,12 @@ export default function RoomList() {
                   <span className="chip bg-royal-50 text-royal-700">{ROOM_SUBJECTS[r.subject as keyof typeof ROOM_SUBJECTS]}</span>
                   <span className="chip bg-slate-100">{r.count} {r.kind === "puzzle" ? "قطعة" : "سؤالاً"}</span>
                   <span className="chip bg-slate-100">{r.grade ? `الصف ${r.grade}` : "كل الصفوف"}</span>
-                  <span className="chip bg-slate-100">👥 {r.players}</span>
+                  <span className="chip bg-slate-100">{r.players}</span>
                 </div>
                 <p className="mt-3 text-sm text-slate-500">
                   الموعد: {new Date(r.startAt).toLocaleString("ar", { weekday: "long", hour: "2-digit", minute: "2-digit" })}
                 </p>
-                <span className="btn-primary mt-4 w-full">{r.phase === "finished" ? "عرض النتائج" : "ادخل الغرفة ←"}</span>
+                <span className="btn-primary mt-4 w-full">{r.phase === "finished" ? "عرض النتائج" : "ادخل الغرفة"}</span>
               </Link>
             );
           })}

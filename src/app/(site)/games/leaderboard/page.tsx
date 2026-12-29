@@ -15,7 +15,7 @@ function CertLink({ s, pos, game }: { s: { fullName: string; grade: string; poin
   const q = new URLSearchParams({ name: s.fullName, grade: String(s.grade), rank: String(pos), points: String(s.points), game: game ? GAME_MAP[game].title : "" });
   return (
     <Link href={`/admin/certificate?${q}`} target="_blank" className="mt-1 inline-block rounded-full bg-gold-100 px-3 py-1 text-xs font-bold text-gold-800 ring-1 ring-gold-300">
-      🎓 شهادة تقدير
+      شهادة تقدير
     </Link>
   );
 }
@@ -30,10 +30,10 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHero
-        icon="🏅"
+       
         title="لوحة المتصدرين"
         subtitle="تُحتسب أفضل نتيجة لكل طالب في كل لعبة مع مكافأة سرعة الإجابة: الأدق والأسرع يتصدّر. تنافس شريف… وتعاون دائم!"
-        tone="from-gold-500 via-gold-600 to-royal-800"
+       
         crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/leaderboard", label: "المتصدرون" }]}
       />
       <div className="mx-auto max-w-4xl px-4 py-10">
@@ -47,7 +47,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
               href={`/games/leaderboard?game=${g.slug}`}
               className={cn("chip px-4 py-2 text-sm", slug === g.slug ? "bg-royal-700 text-white" : "bg-white ring-1 ring-slate-200")}
             >
-              {g.icon} {g.title}
+              {g.title}
             </Link>
           ))}
         </div>
@@ -91,7 +91,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                       <span className="font-bold text-royal-900">{s.fullName}</span>
                       <span className="ms-2 text-xs text-slate-500">الصف {s.grade}</span>
                     </span>
-                    <span className="text-xs text-slate-500">🎖️ {s.badges.toLocaleString("ar-EG")}</span>
+                    <span className="text-xs text-slate-500">{s.badges.toLocaleString("ar-EG")}</span>
                     {admin && <CertLink s={s} pos={i + 4} game={slug} />}
                     <span className="w-16 text-left font-display font-black text-gold-700">{s.points.toLocaleString("ar-EG")}</span>
                   </li>

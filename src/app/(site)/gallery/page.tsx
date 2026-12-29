@@ -18,31 +18,30 @@ export default async function GalleryPage() {
   const nVideos = albums.reduce((n, a) => n + a.videos.length, 0);
   const planPct = plan.total ? Math.round((plan.done / plan.total) * 100) : 0;
   const tiles = [
-    { v: albums.length, l: "ألبوم نشاط", i: "📁" },
-    { v: nImages, l: "صورة", i: "🖼️" },
-    { v: nVideos, l: "فيديو", i: "🎬" },
-    { v: albums.length, l: "تقريراً رسمياً", i: "📄" },
-    { v: stats.activityParticipants, l: "مشاركاً", i: "👥" },
-    { v: planPct, l: "٪ من الخطة منجزة", i: "✅" },
+    { v: albums.length, l: "ألبوم نشاط" },
+    { v: nImages, l: "صورة" },
+    { v: nVideos, l: "فيديو" },
+    { v: albums.length, l: "تقريراً رسمياً" },
+    { v: stats.activityParticipants, l: "مشاركاً" },
+    { v: planPct, l: "٪ من الخطة منجزة" },
   ];
 
   return (
     <>
       <PageHero
-        icon="🎞️"
+       
         title="معرض الإنجاز"
         subtitle="لكل نشاط ألبوم خاص يضم صوره وفيديوهاته وتقريره الرسمي، والفيديوهات مجمّعة حسب الموضوع في مكتبة واحدة يمكن التنقل بينها."
         crumbs={[{ href: "/gallery", label: "معرض الإنجاز" }]}
       >
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {tiles.map((t) => (
-            <div key={t.l} className="rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/20">
-              <div className="text-2xl">{t.i}</div>
-              <div className="mt-1 font-display text-3xl font-black text-gold-300">{Number(t.v).toLocaleString("ar-EG")}</div>
-              <div className="text-xs text-white/80">{t.l}</div>
+        <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
+          {tiles.filter((t) => Number(t.v) > 0).map((t) => (
+            <div key={t.l} className="flex flex-col-reverse">
+              <dt className="text-sm text-royal-200">{t.l}</dt>
+              <dd className="font-display text-3xl font-semibold">{Number(t.v).toLocaleString("ar-EG")}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </PageHero>
       <div className="mx-auto max-w-7xl px-4 pb-16">
         <GalleryHome albums={albums} docs={docs} domains={DOMAIN_ORDER.map((d) => ({ key: d, title: DOMAINS[d].title, icon: DOMAINS[d].icon }))} />

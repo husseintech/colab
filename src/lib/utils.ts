@@ -7,6 +7,14 @@ export function arNum(n: number | string) {
   return String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
 }
 
+/** عدد الأنشطة بصيغة عربية سليمة */
+export function activitiesLabel(n: number) {
+  if (n === 0) return "لا أنشطة بعد";
+  if (n === 1) return "نشاط واحد";
+  if (n === 2) return "نشاطان";
+  return `${n.toLocaleString("ar-EG")} ${n % 100 >= 3 && n % 100 <= 10 ? "أنشطة" : "نشاطاً"}`;
+}
+
 export function formatDate(d: string | Date | null | undefined) {
   if (!d) return "—";
   const date = typeof d === "string" ? new Date(d.length === 10 ? d + "T00:00:00" : d) : d;

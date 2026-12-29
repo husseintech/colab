@@ -1,9 +1,11 @@
-export default function EmptyState({ icon = "📭", title, hint }: { icon?: string; title: string; hint?: string }) {
+import { FolderOpen } from "lucide-react";
+
+export default function EmptyState({ title, hint }: { icon?: string; title: string; hint?: string }) {
   return (
-    <div className="card flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="text-5xl">{icon}</div>
-      <div className="mt-3 font-display text-lg font-bold text-royal-900">{title}</div>
-      {hint && <p className="mt-1 max-w-md text-sm text-slate-500">{hint}</p>}
+    <div className="flex flex-col items-center rounded-2xl bg-cream px-6 py-14 text-center">
+      <FolderOpen className="h-10 w-10 text-royal-300" strokeWidth={1.5} aria-hidden />
+      <div className="mt-4 font-display text-lg font-medium text-royal-900">{title}</div>
+      {hint && <p className="mt-1 max-w-md text-sm leading-7 text-slate-600">{hint}</p>}
     </div>
   );
 }

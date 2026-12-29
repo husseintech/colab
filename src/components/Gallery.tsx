@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CoverImage from "./CoverImage";
 import { toImageUrl } from "@/lib/utils";
 
 /** معرض صور مع عارض مكبّر */
@@ -16,14 +17,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
             onClick={() => setOpen(i)}
             className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={toImageUrl(src)}
-              alt={`${title} - صورة ${i + 1}`}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-            />
+            <CoverImage src={src} alt={`${title} - صورة ${i + 1}`} />
           </button>
         ))}
       </div>

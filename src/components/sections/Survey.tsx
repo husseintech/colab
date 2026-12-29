@@ -54,7 +54,7 @@ export default function Survey({ initial, open }: { initial: Results; open: bool
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <form onSubmit={submit} className="card space-y-5 p-6">
-        <h3 className="font-display text-2xl font-extrabold text-royal-900">🗳️ شارك برأيك</h3>
+        <h3 className="font-display text-2xl font-extrabold text-royal-900">شارك برأيك</h3>
         {!open ? (
           <p className="rounded-xl bg-amber-50 p-4 text-amber-800">الاستفتاء مغلق حالياً. يمكنك الاطلاع على النتائج.</p>
         ) : done ? (
@@ -128,19 +128,19 @@ export default function Survey({ initial, open }: { initial: Results; open: bool
       <div className="space-y-6">
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-xl font-extrabold text-royal-900">📊 النتائج الفورية</h3>
+            <h3 className="font-display text-xl font-extrabold text-royal-900">النتائج الفورية</h3>
             <span className="chip bg-royal-100 text-royal-800">{results.total.toLocaleString("ar-EG")} مشاركاً</span>
           </div>
           <div className="mt-5">
-            <BarChart data={sorted.map((o) => ({ label: o.title, value: o.votes }))} color="bg-gradient-to-l from-royal-500 to-royal-700" />
+            <BarChart data={sorted.map((o) => ({ label: o.title, value: o.votes }))} color="bg-royal-700" />
           </div>
         </div>
         <div className="card p-6">
-          <h3 className="font-display text-xl font-extrabold text-royal-900">👥 توزيع المشاركين</h3>
+          <h3 className="font-display text-xl font-extrabold text-royal-900">توزيع المشاركين</h3>
           <div className="mt-5">
             <BarChart
               data={Object.entries(RESPONDENT_TYPES).map(([k, v]) => ({ label: v, value: results.byType[k] ?? 0 }))}
-              color="bg-gradient-to-l from-emerald-500 to-emerald-700"
+              color="bg-emerald-600"
             />
           </div>
         </div>

@@ -1,204 +1,177 @@
 import Link from "next/link";
+import { ArrowLeft, CalendarDays, Users } from "lucide-react";
 import { getActivities, getSectionCounts, getSettings, getStats } from "@/lib/queries";
-import { DOMAINS, DOMAIN_ORDER, SECTIONS, SITE } from "@/lib/site";
-import { lines } from "@/lib/utils";
+import { DOMAINS, DOMAIN_ORDER, SECTIONS, SITE, type DomainKey } from "@/lib/site";
+import { formatDate, lines } from "@/lib/utils";
 import LiveStats from "@/components/LiveStats";
 import VideoEmbed from "@/components/VideoEmbed";
-import ActivityCard from "@/components/ActivityCard";
-import Logo from "@/components/Logo";
+import CoverImage from "@/components/CoverImage";
+import CooperationRing, { type RingDomain } from "@/components/CooperationRing";
+import { DOMAIN_TONE, DomainIcon, SectionIcon } from "@/components/icons";
 import { GAMES } from "@/games/registry";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, stats, latest, counts] = await Promise.all([
-    getSettings(),
-    getStats(),
-    getActivities(undefined, 6),
-    getSectionCounts(),
-  ]);
+  const [settings, stats, all, counts] = await Promise.all([getSettings(), getStats(), getActivities(undefined, 200), getSectionCounts()]);
   const goals = lines(settings.goals);
+  const photos = all.reduce((n, a) => n + a.imageUrls.length, 0);
+  const [lead, ...rest] = all.filter((a) => a.imageUrls.length);
+  const ring: RingDomain[] = DOMAIN_ORDER.map((d) => {
+    const mine = all.filter((a) => a.domain === d);
+    const a = mine.find((x) => x.imageUrls.length);
+    return { key: d, title: DOMAINS[d].short, count: mine.length, activity: a ? { id: a.id, title: a.title, image: a.imageUrls[0] } : null };
+  });
+  const initial: DomainKey = ring.find((r) => r.key === "achievement" && r.activity)?.key ?? ring.find((r) => r.activity)?.key ?? "planning";
 
   return (
     <>
-      {/* ===== البطل ===== */}
-      <section className="bg-pattern relative overflow-hidden bg-gradient-to-br from-royal-800 via-royal-900 to-royal-950 text-white">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl" />
-        <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-gold-400/20 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-5 md:py-24">
-          <div className="md:col-span-3">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm ring-1 ring-white/20">
-              <span className="h-2 w-2 rounded-full bg-gold-300" />
-              {SITE.ministry} • برنامج تعزيز القيم {SITE.year}
-            </div>
-            <h1 className="font-display text-4xl font-black leading-tight md:text-6xl">
-              {settings.hero_title}
-            </h1>
-            <p className="mt-3 font-ruqaa text-3xl text-gold-300 md:text-4xl">قيمة التعاون داخل المدارس</p>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-royal-100">{settings.hero_subtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/portfolio" className="btn-gold text-base">📂 سجل الإنجاز الإلكتروني</Link>
-              <Link href="/games/login" className="btn bg-emerald-500/90 text-white hover:bg-emerald-500">🎒 دخول الطلبة</Link>
-              <Link href="/games" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">🎮 الألعاب التعليمية</Link>
-              <Link href="/portfolio/partnership-survey" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">🗳️ شارك في الاستفتاء</Link>
-            </div>
-          </div>
-          <div className="md:col-span-2">
-            <div className="animate-float mx-auto max-w-sm rounded-3xl bg-white/10 p-8 text-center ring-1 ring-white/20 backdrop-blur">
-              <Logo large className="mx-auto h-32 w-32 drop-shadow-xl" />
-              <div className="mt-4 font-display text-2xl font-extrabold">{SITE.school}</div>
-              <div className="mt-1 text-royal-200">{SITE.directorate}</div>
-              <div className="mx-auto my-4 h-px w-24 bg-gold-300/60" />
-              <div className="font-naskh text-xl text-gold-200">{SITE.principalTitle}</div>
-              <div className="font-naskh text-2xl font-bold">{SITE.principal}</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== الإحصائيات الحية ===== */}
-      <section className="relative z-10 mx-auto -mt-10 max-w-7xl px-4">
-        <LiveStats initial={stats} />
-      </section>
-
-      {/* ===== التعريف والأهداف ===== */}
-      <section className="mx-auto mt-20 grid max-w-7xl gap-10 px-4 md:grid-cols-2">
+      {/* ===== الواجهة: حلقة التعاون ===== */}
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-10 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div>
-          <span className="chip bg-royal-100 text-royal-800">عن المبادرة</span>
-          <h2 className="section-title mt-3">لماذا قيمة التعاون؟</h2>
-          <p className="mt-5 text-lg leading-9 text-slate-700">{settings.intro_text}</p>
-          <blockquote className="mt-6 rounded-2xl border-r-4 border-gold-400 bg-gold-50 p-5 font-naskh text-xl leading-9 text-gold-900">
-            «وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ»
-            <span className="mt-1 block text-sm text-gold-700">سورة المائدة: 2</span>
-          </blockquote>
+          <h1 className="text-balance font-display text-[2.6rem] font-bold leading-[1.3] text-royal-900 sm:text-6xl sm:leading-[1.25] xl:text-7xl xl:leading-[1.22]">
+            {settings.hero_title}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-9 text-slate-600">{settings.hero_subtitle}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/portfolio" className="btn-primary px-7 py-3.5">تصفّح سجل الإنجاز</Link>
+            <Link href="/games" className="btn-ghost px-7 py-3.5">العب وتعلّم</Link>
+          </div>
         </div>
-        <div className="card p-6 md:p-8">
-          <h3 className="font-display text-2xl font-extrabold text-royal-900">🎯 أهداف المبادرة</h3>
-          <ul className="mt-5 space-y-3">
-            {goals.map((g, i) => (
-              <li key={i} className="flex items-start gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 font-bold text-emerald-700">
-                  {(i + 1).toLocaleString("ar-EG")}
-                </span>
-                <span className="pt-1 leading-7 text-slate-700">{g}</span>
-              </li>
-            ))}
-          </ul>
+        <CooperationRing domains={ring} initial={initial} />
+      </section>
+
+      <section className="bg-royal-900" aria-label="أرقام المبادرة">
+        <div className="mx-auto max-w-7xl px-4 py-9">
+          <LiveStats initial={stats} extra={[{ value: photos, label: "صورة في المعرض" }]} />
         </div>
       </section>
 
-      {/* ===== المجالات الأربعة ===== */}
-      <section className="mx-auto mt-20 max-w-7xl px-4">
-        <div className="text-center">
-          <span className="chip bg-emerald-100 text-emerald-800">سجل الإنجاز الإلكتروني</span>
-          <h2 className="section-title mt-3">أربعة مجالات… عشرة برامج تعاونية</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-600">مُنظَّمة وفق مجالات استبانة التحكيم، وكل برنامج موثّق بالصور والفيديو ومؤشرات الإنجاز.</p>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {DOMAIN_ORDER.map((d) => {
-            const dom = DOMAINS[d];
-            const secs = SECTIONS.filter((s) => s.domain === d);
-            return (
-              <div key={d} className="card overflow-hidden">
-                <div className={`bg-pattern bg-gradient-to-l ${dom.bg} p-6 text-white`}>
-                  <div className="flex items-center gap-3">
-                    <span className="text-4xl">{dom.icon}</span>
-                    <div>
-                      <h3 className="font-display text-2xl font-extrabold">{dom.title}</h3>
-                      <p className="text-sm text-white/85">{dom.desc}</p>
+      {/* ===== أحدث الأنشطة ===== */}
+      {lead && (
+        <section className="mx-auto mt-20 max-w-7xl px-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-title">أحدث ما أنجزناه معاً</h2>
+            <Link href="/portfolio" className="flex items-center gap-2 font-semibold text-royal-700 hover:underline">
+              كل الأنشطة <ArrowLeft className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-10 lg:grid-cols-12">
+            <Link href={`/activities/${lead.id}`} className="group lg:col-span-7">
+              <div className="aspect-[16/10] overflow-hidden rounded-3xl bg-royal-50">
+                <CoverImage src={lead.imageUrls[0]} />
+              </div>
+              <h3 className="mt-5 font-display text-2xl font-medium leading-10 text-royal-900 decoration-gold-400 decoration-2 underline-offset-8 group-hover:underline">{lead.title}</h3>
+              <p className="mt-2 line-clamp-3 max-w-2xl leading-8 text-slate-600">{lead.description}</p>
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-500">
+                <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(lead.activityDate)}</span>
+                {lead.participantsCount > 0 && <span className="flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {lead.participantsCount.toLocaleString("ar-EG")} مشاركاً</span>}
+              </div>
+            </Link>
+            <ul className="divide-y divide-royal-100 lg:col-span-5">
+              {rest.slice(0, 5).map((a) => (
+                <li key={a.id} className="py-4 first:pt-0 last:pb-0">
+                  <Link href={`/activities/${a.id}`} className="group flex gap-4">
+                    <div className="h-24 w-28 shrink-0 overflow-hidden rounded-2xl bg-royal-50 sm:w-32">
+                      <CoverImage src={a.imageUrls[0]} />
                     </div>
-                  </div>
+                    <div className="min-w-0">
+                      <h3 className="line-clamp-2 font-display font-medium leading-7 text-royal-900 decoration-gold-400 decoration-2 underline-offset-4 group-hover:underline">{a.title}</h3>
+                      <div className="mt-1.5 flex items-center gap-2 text-sm text-slate-500">
+                        <span className={`h-2.5 w-2.5 rounded-full ${DOMAIN_TONE[a.domain as DomainKey]?.bar}`} aria-hidden />
+                        {DOMAINS[a.domain as DomainKey]?.short}، {formatDate(a.activityDate)}
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* ===== المجالات والبرامج ===== */}
+      <section className="mt-24 bg-cream py-20">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="section-title">أربعة مجالات وعشرة برامج</h2>
+          <p className="mt-3 max-w-2xl leading-8 text-slate-600">مرتبة وفق مجالات استبانة التحكيم، ولكل برنامج صوره وفيديوهاته ومؤشرات إنجازه.</p>
+          <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+            {DOMAIN_ORDER.map((d) => (
+              <div key={d}>
+                <div className={`h-1.5 rounded-full ${DOMAIN_TONE[d].bar}`} />
+                <div className={`mt-5 flex items-center gap-3 ${DOMAIN_TONE[d].text}`}>
+                  <DomainIcon k={d} className="h-7 w-7" />
+                  <h3 className="font-display text-xl font-semibold text-royal-900">{DOMAINS[d].title.replace("مجال ", "")}</h3>
                 </div>
-                <ul className="divide-y divide-slate-100">
-                  {secs.map((s) => (
+                <p className="mt-2 min-h-14 text-sm leading-7 text-slate-600">{DOMAINS[d].desc}</p>
+                <ul className="mt-4 divide-y divide-royal-100 border-y border-royal-100">
+                  {SECTIONS.filter((s) => s.domain === d).map((s) => (
                     <li key={s.key}>
-                      <Link href={`/portfolio/${s.key}`} className="flex items-center gap-4 px-6 py-4 transition hover:bg-royal-50">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl">{s.icon}</span>
-                        <span className="flex-1">
-                          <span className="block font-bold text-royal-900">{s.num}. {s.title}</span>
-                          <span className="line-clamp-1 text-sm text-slate-500">{s.summary}</span>
-                        </span>
-                        <span className="chip bg-royal-50 text-royal-700">{(counts[s.key] ?? 0).toLocaleString("ar-EG")} نشاط</span>
+                      <Link href={`/portfolio/${s.key}`} className="flex items-center gap-3 py-3.5 font-medium text-royal-900 hover:text-emerald-600">
+                        <SectionIcon k={s.key} className="h-5 w-5 shrink-0 text-royal-400" />
+                        <span className="flex-1 text-[15px] leading-6">{s.title}</span>
+                        {counts[s.key] > 0 && <span className="text-sm text-slate-500">{counts[s.key].toLocaleString("ar-EG")}</span>}
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ===== الفيديو الوثائقي ===== */}
-      <section className="mt-20 bg-royal-950 py-16 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:grid-cols-5">
-          <div className="md:col-span-2">
-            <span className="chip bg-gold-400 text-royal-950">🎬 الفيلم الوثائقي</span>
-            <h2 className="mt-3 font-display text-3xl font-extrabold md:text-4xl">حكاية التعاون في مدرسة المنصور</h2>
-            <p className="mt-4 leading-8 text-royal-200">
-              فيلم وثائقي قصير يرصد محطات المبادرة: من التخطيط التشاركي، إلى أقران العطاء، والعمل التطوعي، وصولاً إلى بيئة مدرسية يصنعها الجميع.
-            </p>
-          </div>
-          <div className="md:col-span-3">
-            {settings.documentary_url ? (
-              <VideoEmbed url={settings.documentary_url} title="الفيديو الوثائقي للمبادرة" />
-            ) : (
-              <div className="grid aspect-video place-items-center rounded-2xl bg-white/5 text-center ring-1 ring-white/15">
-                <div>
-                  <div className="text-6xl">🎥</div>
-                  <p className="mt-3 text-royal-200">سيُعرض الفيديو الوثائقي هنا فور إضافته من لوحة الإدارة</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== أحدث الأنشطة ===== */}
-      <section className="mx-auto mt-20 max-w-7xl px-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="chip bg-gold-100 text-gold-800">آخر التوثيقات</span>
-            <h2 className="section-title mt-3">أحدث الأنشطة الموثقة</h2>
-          </div>
-          <Link href="/portfolio" className="btn-ghost">عرض الكل ←</Link>
-        </div>
-        {latest.length ? (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {latest.map((a) => (
-              <ActivityCard key={a.id} a={a} />
             ))}
           </div>
-        ) : (
-          <div className="card mt-8 p-10 text-center text-slate-500">لم تُوثَّق أنشطة بعد. أضف الأنشطة من لوحة الإدارة لتظهر هنا.</div>
-        )}
+        </div>
       </section>
 
-      {/* ===== الألعاب ===== */}
+      {/* ===== عن المبادرة ===== */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
-        <div className="bg-pattern overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-royal-800 p-8 text-white md:p-12">
-          <div className="grid items-center gap-8 md:grid-cols-2">
-            <div>
-              <span className="chip bg-white/20">🎮 تعلّم باللعب</span>
-              <h2 className="mt-3 font-display text-3xl font-black md:text-4xl">مركز الألعاب التعليمية</h2>
-              <p className="mt-4 leading-8 text-white/90">
-                ادخل بحسابك المدرسي، والعب، واجمع النقاط والشارات، وتنافس بروح الفريق في لوحة المتصدرين.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/games" className="btn-gold">ابدأ اللعب</Link>
-                <Link href="/games/leaderboard" className="btn bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25">🏅 المتصدرون</Link>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {GAMES.map((g) => (
-                <div key={g.slug} className="rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/20">
-                  <div className="text-4xl">{g.icon}</div>
-                  <div className="mt-2 text-sm font-bold">{g.title}</div>
-                  {!g.available && <div className="mt-1 text-xs text-white/70">قريباً</div>}
-                </div>
+        <blockquote className="mx-auto max-w-4xl text-center font-naskh text-3xl leading-[2] text-royal-900 md:text-[2.6rem]">
+          ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ﴾
+          <footer className="mt-2 font-sans text-base text-slate-500">سورة المائدة، الآية 2</footer>
+        </blockquote>
+        <div className="mt-16 grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="section-title">لماذا قيمة التعاون؟</h2>
+            <p className="mt-5 text-lg leading-9 text-slate-600">{settings.intro_text}</p>
+          </div>
+          <div>
+            <h2 className="section-title">ما نسعى إليه</h2>
+            <ul className="mt-5 divide-y divide-royal-100">
+              {goals.map((g) => (
+                <li key={g} className="py-3.5 leading-8 text-royal-900">{g}</li>
               ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== الفيديو الوثائقي (يظهر عند إضافته من لوحة الإدارة) ===== */}
+      {settings.documentary_url && (
+        <section className="mx-auto mt-20 max-w-5xl px-4">
+          <h2 className="section-title mb-8 text-center">حكاية التعاون في {SITE.school}</h2>
+          <VideoEmbed url={settings.documentary_url} title="الفيديو الوثائقي للمبادرة" />
+        </section>
+      )}
+
+      {/* ===== الألعاب ===== */}
+      <section className="mx-auto mt-24 max-w-7xl px-4">
+        <div className="grid items-center gap-10 rounded-3xl bg-emerald-600 p-7 text-white md:p-12 lg:grid-cols-[1fr_1.35fr]">
+          <div>
+            <h2 className="font-display text-3xl font-semibold leading-snug md:text-4xl">تعلّم والعب مع زملائك</h2>
+            <p className="mt-4 leading-8 text-emerald-50">{GAMES.length.toLocaleString("ar-EG")} لعبة للصفوف من الأول إلى الرابع، وغرف تحدٍّ يلعب فيها الطلبة معاً في الوقت نفسه.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/games" className="btn bg-white text-emerald-700 hover:bg-emerald-50">ابدأ اللعب</Link>
+              <Link href="/games/rooms" className="btn text-white ring-1 ring-white/50 hover:bg-emerald-700">غرف التحدي</Link>
             </div>
           </div>
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {GAMES.slice(0, 8).map((g, i) => (
+              <li key={g.slug} className={i > 5 ? "hidden sm:block" : undefined}>
+                <Link href={`/games/${g.slug}`} className="flex h-full flex-col items-center gap-2 rounded-2xl bg-white px-2 py-5 text-center text-royal-900 hover:bg-emerald-50">
+                  <span className="text-4xl" aria-hidden>{g.icon}</span>
+                  <span className="text-sm font-semibold leading-6">{g.title.split(" — ").pop()}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

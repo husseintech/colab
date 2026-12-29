@@ -25,7 +25,7 @@ export default function ReportPreview({ id, title }: { id: number; title: string
           style={{ width: 794, height: 1123, transform: `scale(${scale})` }}
         />
         <span className="absolute inset-0 grid place-items-center bg-royal-950/0 opacity-0 transition group-hover:bg-royal-950/40 group-hover:opacity-100">
-          <span className="rounded-xl bg-gold-400 px-4 py-2 font-bold text-royal-950">🔍 فتح التقرير</span>
+          <span className="rounded-xl bg-gold-400 px-4 py-2 font-bold text-royal-950">فتح التقرير</span>
         </span>
       </div>
     </a>

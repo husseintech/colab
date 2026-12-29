@@ -1,59 +1,48 @@
 import Link from "next/link";
+import { CalendarDays, Images, Play, Users } from "lucide-react";
 import { DOMAINS, SECTION_MAP, type DomainKey, type SectionKey } from "@/lib/site";
-import { formatDate, lines, toImageUrl } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import type { schema } from "@/db";
+import CoverImage from "./CoverImage";
+import { DOMAIN_TONE, SectionIcon } from "./icons";
 
 type Activity = typeof schema.activities.$inferSelect;
 
 export default function ActivityCard({ a }: { a: Activity }) {
   const domain = DOMAINS[a.domain as DomainKey];
+  const tone = DOMAIN_TONE[a.domain as DomainKey] ?? DOMAIN_TONE.planning;
   const section = SECTION_MAP[a.section as SectionKey];
   const cover = a.imageUrls[0];
-  const indicators = lines(a.indicators).slice(0, 3);
   return (
-    <Link
-      href={`/activities/${a.id}`}
-      className="card group flex flex-col overflow-hidden transition hover:-translate-y-1 hover:shadow-xl"
-    >
-      <div className={`relative aspect-[16/10] overflow-hidden bg-gradient-to-br ${domain?.bg ?? "from-royal-600 to-royal-800"}`}>
+    <Link href={`/activities/${a.id}`} className="group flex flex-col">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-royal-50">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={toImageUrl(cover)}
-            alt={a.title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
+          <CoverImage src={cover} alt="" />
         ) : (
-          <div className="bg-pattern grid h-full place-items-center text-6xl">{section?.icon ?? domain?.icon}</div>
+          <div className="grid h-full place-items-center text-royal-300">
+            <SectionIcon k={a.section} className="h-16 w-16" />
+          </div>
         )}
-        <div className="absolute right-3 top-3 flex gap-1.5">
-          <span className="chip bg-white/90 text-royal-800">{domain?.icon} {domain?.short}</span>
-        </div>
         <div className="absolute bottom-3 left-3 flex gap-1.5">
-          {a.imageUrls.length > 0 && <span className="chip bg-black/60 text-white">🖼️ {a.imageUrls.length}</span>}
-          {a.videoUrls.length > 0 && <span className="chip bg-black/60 text-white">🎬 {a.videoUrls.length}</span>}
+          {a.imageUrls.length > 1 && (
+            <span className="chip bg-royal-950/80 text-white"><Images className="h-3.5 w-3.5" aria-label="صور" /> {a.imageUrls.length.toLocaleString("ar-EG")}</span>
+          )}
+          {a.videoUrls.length > 0 && (
+            <span className="chip bg-royal-950/80 text-white"><Play className="h-3.5 w-3.5" aria-label="فيديو" /> {a.videoUrls.length.toLocaleString("ar-EG")}</span>
+          )}
         </div>
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-1 text-xs font-bold text-emerald-700">{section?.title}</div>
-        <h3 className="font-display text-lg font-extrabold leading-snug text-royal-900 group-hover:text-royal-600">{a.title}</h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{a.description}</p>
-        {indicators.length > 0 && (
-          <ul className="mt-3 space-y-1 text-xs text-slate-600">
-            {indicators.map((i, k) => (
-              <li key={k} className="flex gap-1.5">
-                <span className="text-emerald-600">✔</span>
-                <span className="line-clamp-1">{i}</span>
-              </li>
-            ))}
-          </ul>
+      <div className="mt-4 flex items-center gap-2 text-sm text-slate-600">
+        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.bar}`} aria-hidden />
+        <span className="line-clamp-1">{domain?.short}، {section?.title}</span>
+      </div>
+      <h3 className="mt-1.5 font-display text-lg font-medium leading-8 text-royal-900 decoration-gold-400 decoration-2 underline-offset-[6px] group-hover:underline">{a.title}</h3>
+      <p className="mt-1.5 line-clamp-2 text-sm leading-7 text-slate-600">{a.description}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500">
+        <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(a.activityDate)}</span>
+        {a.participantsCount > 0 && (
+          <span className="flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {a.participantsCount.toLocaleString("ar-EG")} مشاركاً</span>
         )}
-        <div className="mt-auto flex items-center justify-between pt-4 text-xs text-slate-500">
-          <span>📅 {formatDate(a.activityDate)}</span>
-          {a.participantsCount > 0 && <span>👥 {a.participantsCount.toLocaleString("ar-EG")} مشاركاً</span>}
-        </div>
       </div>
     </Link>
   );

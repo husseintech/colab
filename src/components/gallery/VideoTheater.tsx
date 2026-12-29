@@ -11,7 +11,7 @@ function Thumb({ v, className }: { v: TheaterVideo; className?: string }) {
   const direct = toEmbedUrl(v.src).type === "video";
   if (!t && direct)
     return <video src={`${v.src}#t=1`} preload="metadata" muted playsInline className={cn("bg-black object-cover", className)} />;
-  if (!t) return <div className={cn("grid place-items-center bg-gradient-to-br from-royal-700 to-royal-950 text-2xl", className)}>🎬</div>;
+  if (!t) return <div className={cn("grid place-items-center bg-royal-900 text-2xl", className)}>🎬</div>;
   return (
     <img
       src={t}
@@ -37,7 +37,7 @@ export default function VideoTheater({ videos, heading }: { videos: TheaterVideo
   const go = (n: number) => setI((n + videos.length) % videos.length);
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-royal-950 text-white shadow-xl ring-1 ring-royal-900">
+    <div className="overflow-hidden rounded-3xl bg-royal-950 text-white ring-1 ring-royal-900">
       <div className="grid lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="relative aspect-video w-full bg-black">
@@ -69,13 +69,13 @@ export default function VideoTheater({ videos, heading }: { videos: TheaterVideo
                     → السابق
                   </button>
                   <button onClick={() => go(i + 1)} className="rounded-xl bg-gold-400 px-3 py-2 text-sm font-bold text-royal-950 hover:bg-gold-300">
-                    التالي ←
+                    التالي
                   </button>
                 </>
               )}
               {cur.href && (
                 <a href={cur.href} className="rounded-xl px-3 py-2 text-sm font-bold ring-1 ring-white/25 hover:bg-white/10">
-                  📁 ألبوم النشاط
+                  ألبوم النشاط
                 </a>
               )}
             </div>
@@ -83,7 +83,7 @@ export default function VideoTheater({ videos, heading }: { videos: TheaterVideo
         </div>
         <div className="border-t border-white/10 lg:border-r lg:border-t-0">
           <div className="border-b border-white/10 px-4 py-3 text-sm font-bold text-royal-200">
-            📋 قائمة التشغيل ({videos.length.toLocaleString("ar-EG")})
+            قائمة التشغيل ({videos.length.toLocaleString("ar-EG")})
           </div>
           <ul className="max-h-[420px] overflow-y-auto lg:max-h-[calc(100%-46px)]">
             {videos.map((v, k) => (

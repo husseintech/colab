@@ -52,9 +52,9 @@ export default function ShuraForm() {
   return (
     <div className="grid gap-8 lg:grid-cols-5">
       <div className="card p-6 lg:col-span-3">
-        <h3 className="font-display text-2xl font-extrabold text-royal-900">💬 أرسل رسالتك إلى المرشد التربوي</h3>
+        <h3 className="font-display text-2xl font-extrabold text-royal-900">أرسل رسالتك إلى المرشد التربوي</h3>
         <p className="mt-2 rounded-xl bg-royal-50 p-3 text-sm leading-7 text-royal-800">
-          🔒 رسالتك سرية ولا يطّلع عليها إلا المرشد التربوي. يمكنك الإرسال دون ذكر اسمك، وستحصل على رمز متابعة لمعرفة الرد.
+          رسالتك سرية ولا يطّلع عليها إلا المرشد التربوي. يمكنك الإرسال دون ذكر اسمك، وستحصل على رمز متابعة لمعرفة الرد.
         </p>
         {code ? (
           <div className="animate-pop mt-6 rounded-2xl bg-emerald-50 p-6 text-center">
@@ -119,7 +119,7 @@ export default function ShuraForm() {
 
       <div className="space-y-6 lg:col-span-2">
         <form onSubmit={doTrack} className="card p-6">
-          <h3 className="font-display text-xl font-extrabold text-royal-900">🔎 متابعة رسالة</h3>
+          <h3 className="font-display text-xl font-extrabold text-royal-900">متابعة رسالة</h3>
           <div className="mt-4 flex gap-2">
             <input className="input font-mono uppercase" dir="ltr" placeholder="XXXXXXXX" maxLength={8} value={track} onChange={(e) => setTrack(e.target.value)} />
             <button className="btn-primary">تحقق</button>
@@ -143,7 +143,7 @@ export default function ShuraForm() {
           )}
         </form>
         <div className="card bg-gold-50 p-6 ring-gold-200">
-          <h3 className="font-display text-lg font-extrabold text-gold-900">🕊️ آداب الحوار البنّاء</h3>
+          <h3 className="font-display text-lg font-extrabold text-gold-900">آداب الحوار البنّاء</h3>
           <ul className="mt-3 space-y-2 text-sm leading-7 text-gold-900">
             <li>• صِف المشكلة لا الأشخاص.</li>
             <li>• اقترح حلاً إن استطعت.</li>

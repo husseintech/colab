@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarDays, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getActivity, getActivityDocuments } from "@/lib/queries";
 import { qrSvg, siteOrigin } from "@/lib/print";
@@ -38,19 +39,19 @@ export default async function ActivityPage({ params }: Props) {
   return (
     <>
       <PageHero
-        icon={section?.icon}
+       
         title={a.title}
-        tone={domain?.bg}
+       
         crumbs={[
           { href: "/portfolio", label: "سجل الإنجاز" },
           ...(section ? [{ href: `/portfolio/${section.key}`, label: section.title }] : []),
         ]}
       >
-        <div className="mt-6 flex flex-wrap gap-2 text-sm">
-          <span className="chip bg-white/15 px-3 py-1.5 ring-1 ring-white/25">{domain?.icon} {domain?.title}</span>
-          <span className="chip bg-white/15 px-3 py-1.5 ring-1 ring-white/25">📅 {formatDate(a.activityDate)}</span>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-royal-100">
+          <span>{domain?.title}</span>
+          <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(a.activityDate)}</span>
           {a.participantsCount > 0 && (
-            <span className="chip bg-white/15 px-3 py-1.5 ring-1 ring-white/25">👥 {a.participantsCount.toLocaleString("ar-EG")} مشاركاً</span>
+            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {a.participantsCount.toLocaleString("ar-EG")} مشاركاً</span>
           )}
         </div>
       </PageHero>
@@ -59,13 +60,13 @@ export default async function ActivityPage({ params }: Props) {
         <div className="space-y-8 lg:col-span-2">
           {a.description && (
             <div className="card p-6 md:p-8">
-              <h2 className="mb-3 font-display text-xl font-extrabold text-royal-900">📝 وصف النشاط</h2>
+              <h2 className="mb-3 font-display text-xl font-extrabold text-royal-900">وصف النشاط</h2>
               <p className="whitespace-pre-line text-lg leading-9 text-slate-700">{a.description}</p>
             </div>
           )}
           {a.videoUrls.length > 0 && (
             <div className="space-y-4">
-              <h2 className="font-display text-xl font-extrabold text-royal-900">🎬 الفيديوهات</h2>
+              <h2 className="font-display text-xl font-extrabold text-royal-900">الفيديوهات</h2>
               {a.videoUrls.map((v, i) => (
                 <VideoEmbed key={i} url={v} title={`${a.title} - فيديو ${i + 1}`} />
               ))}
@@ -73,7 +74,7 @@ export default async function ActivityPage({ params }: Props) {
           )}
           {a.imageUrls.length > 0 && (
             <div>
-              <h2 className="mb-4 font-display text-xl font-extrabold text-royal-900">🖼️ معرض الصور</h2>
+              <h2 className="mb-4 font-display text-xl font-extrabold text-royal-900">معرض الصور</h2>
               <Gallery images={a.imageUrls} title={a.title} />
             </div>
           )}
@@ -82,12 +83,12 @@ export default async function ActivityPage({ params }: Props) {
           <div className="card p-6 text-center">
             <div className="qr-svg mx-auto h-40 w-40" dangerouslySetInnerHTML={{ __html: qr }} />
             <p className="mt-3 text-sm text-slate-500">رمز QR الخاص بهذا النشاط</p>
-            <a href={`/report/activity/${a.id}`} target="_blank" className="btn-primary mt-4 w-full">🖨️ التقرير القابل للطباعة</a>
-            <a href={`/gallery/${a.id}`} className="btn-ghost mt-2 w-full">📁 ألبوم النشاط في معرض الإنجاز</a>
+            <a href={`/report/activity/${a.id}`} target="_blank" className="btn-primary mt-4 w-full">التقرير القابل للطباعة</a>
+            <a href={`/gallery/${a.id}`} className="btn-ghost mt-2 w-full">ألبوم النشاط في معرض الإنجاز</a>
           </div>
           {docs.length > 0 && (
             <div className="card p-6">
-              <h2 className="mb-3 font-display text-xl font-extrabold text-royal-900">📎 ملفات مرفقة</h2>
+              <h2 className="mb-3 font-display text-xl font-extrabold text-royal-900">ملفات مرفقة</h2>
               <ul className="space-y-2">
                 {docs.map((d) => (
                   <li key={d.id}>
@@ -105,7 +106,7 @@ export default async function ActivityPage({ params }: Props) {
             </div>
           )}
           <div className="card p-6">
-            <h2 className="mb-4 font-display text-xl font-extrabold text-royal-900">✅ مؤشرات الإنجاز</h2>
+            <h2 className="mb-4 font-display text-xl font-extrabold text-royal-900">مؤشرات الإنجاز</h2>
             {indicators.length ? (
               <ul className="space-y-3">
                 {indicators.map((i, k) => (
@@ -120,10 +121,10 @@ export default async function ActivityPage({ params }: Props) {
             )}
           </div>
           {section && (
-            <Link href={`/portfolio/${section.key}`} className="card block p-6 transition hover:shadow-lg">
+            <Link href={`/portfolio/${section.key}`} className="card block p-6 transition-colors hover:ring-royal-300">
               <div className="text-sm text-slate-500">ضمن برنامج</div>
-              <div className="mt-1 font-display text-lg font-extrabold text-royal-900">{section.icon} {section.title}</div>
-              <div className="mt-2 text-sm text-royal-600">عرض جميع أنشطة البرنامج ←</div>
+              <div className="mt-1 font-display text-lg font-extrabold text-royal-900">{section.title}</div>
+              <div className="mt-2 text-sm text-royal-600">عرض جميع أنشطة البرنامج</div>
             </Link>
           )}
         </aside>

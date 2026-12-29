@@ -14,22 +14,22 @@ export default async function GamesHub() {
   return (
     <>
       <PageHero
-        icon="🎮"
+       
         title="مركز الألعاب التعليمية"
         subtitle="تعلّم بالمتعة! العب، واجمع النقاط والشارات، وتصدّر لوحة فرسان المعرفة."
-        tone="from-emerald-600 via-teal-700 to-royal-800"
+       
         crumbs={[{ href: "/games", label: "الألعاب" }]}
       />
       <div className="mx-auto max-w-7xl px-4 py-10">
         <StudentBar student={student} />
 
-        <Link href="/games/rooms" className="card group mt-6 flex flex-wrap items-center gap-5 overflow-hidden bg-gradient-to-l from-emerald-600 via-teal-700 to-royal-800 p-6 text-white transition hover:shadow-xl">
-          <span className="text-6xl transition group-hover:scale-110">🏁</span>
+        <Link href="/games/rooms" className="group mt-6 flex flex-wrap items-center gap-6 rounded-3xl bg-emerald-600 p-7 text-white hover:bg-emerald-700">
+          <span className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-5xl" aria-hidden>🏁</span>
           <div className="min-w-60 flex-1">
-            <div className="font-display text-2xl font-black">غرف التحدي الجماعي — جديد!</div>
+            <div className="font-display text-2xl font-black">غرف التحدي الجماعي</div>
             <p className="mt-1 text-sm leading-7 opacity-90">العبوا معاً في موعد محدد: سباق السرعة، الفرق المتنافسة، وتحدي التعاون، والبازل الجماعي «ركّبها معاً». أسئلة في الرياضيات والضرب والقسمة والعربية والإنجليزية والعلوم والقيم، والأسرع والأدق يتصدّر.</p>
           </div>
-          <span className="btn-gold">ادخل الغرف ←</span>
+          <span className="btn bg-white text-emerald-700">ادخل الغرف</span>
         </Link>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-3">
@@ -37,8 +37,8 @@ export default async function GamesHub() {
             {GAMES.map((g) => {
               const inner = (
                 <>
-                  <div className={`bg-pattern grid h-40 place-items-center bg-gradient-to-br ${g.color} text-7xl`}>
-                    <span className="drop-shadow-lg transition group-hover:scale-110">{g.icon}</span>
+                  <div className="grid h-36 place-items-center bg-royal-50 text-7xl">
+                    <span aria-hidden>{g.icon}</span>
                   </div>
                   <div className="p-5">
                     <div className="flex items-center justify-between">
@@ -49,16 +49,16 @@ export default async function GamesHub() {
                     <p className="mt-2 text-sm leading-6 text-slate-600">{g.description}</p>
                     <div className="mt-4">
                       {g.available ? (
-                        <span className="btn-primary w-full">▶ العب الآن</span>
+                        <span className="btn-primary w-full">العب الآن</span>
                       ) : (
-                        <span className="btn w-full bg-slate-100 text-slate-500">🔒 قريباً</span>
+                        <span className="btn w-full bg-slate-100 text-slate-500">قريباً</span>
                       )}
                     </div>
                   </div>
                 </>
               );
               return g.available ? (
-                <Link key={g.slug} href={`/games/${g.slug}`} className="card group overflow-hidden transition hover:-translate-y-1 hover:shadow-xl">
+                <Link key={g.slug} href={`/games/${g.slug}`} className="card group overflow-hidden">
                   {inner}
                 </Link>
               ) : (
@@ -69,8 +69,8 @@ export default async function GamesHub() {
 
           <aside className="card h-fit p-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-extrabold text-royal-900">🏅 المتصدرون</h2>
-              <Link href="/games/leaderboard" className="text-sm font-bold text-royal-600 hover:underline">الكل ←</Link>
+              <h2 className="font-display text-xl font-extrabold text-royal-900">المتصدرون</h2>
+              <Link href="/games/leaderboard" className="text-sm font-bold text-royal-600 hover:underline">الكل</Link>
             </div>
             {top.length ? (
               <ol className="mt-4 space-y-2">

@@ -61,7 +61,7 @@ export default function PlanTable({ items }: { items: Item[] }) {
           <span className="text-emerald-700">{progress.toLocaleString("ar-EG")}٪</span>
         </div>
         <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-emerald-700 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
@@ -120,11 +120,11 @@ export default function PlanTable({ items }: { items: Item[] }) {
                     {i.activity}
                     {s && (
                       <Link href={`/portfolio/${s.key}`} className="mt-1 block text-xs font-semibold text-emerald-700 hover:underline">
-                        {s.icon} {s.title}
+                        {s.title}
                       </Link>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">{d?.icon} {d?.short}</td>
+                  <td className="whitespace-nowrap px-3 py-3">{d?.short}</td>
                   <td className="px-3 py-3 text-slate-600">{i.objective}</td>
                   <td className="px-3 py-3">{i.responsible}</td>
                   <td className="px-3 py-3">{i.targetGroup}</td>

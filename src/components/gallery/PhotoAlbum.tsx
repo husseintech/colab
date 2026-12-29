@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
+import CoverImage from "@/components/CoverImage";
 import { cn, toImageUrl } from "@/lib/utils";
 
 /** شبكة صور الألبوم + عارض بملء الشاشة مع شريط مصغرات وتنقل بالأسهم */
@@ -39,8 +40,7 @@ export default function PhotoAlbum({ images, title }: { images: string[]; title:
               i === 0 && "col-span-2 row-span-2",
             )}
           >
-            <img src={toImageUrl(src)} alt={`${title} - صورة ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-            <span className="absolute inset-0 grid place-items-center bg-black/0 text-3xl text-white opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100">🔍</span>
+            <CoverImage src={src} alt={`${title} - صورة ${i + 1}`} />
           </button>
         ))}
       </div>
@@ -56,7 +56,7 @@ export default function PhotoAlbum({ images, title }: { images: string[]; title:
             </div>
             <div className="flex gap-2">
               <a href={toImageUrl(images[open])} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-white/30 hover:bg-white/10">
-                ⬇️ الأصل
+                الأصل
               </a>
               <button onClick={() => setOpen(null)} className="rounded-lg px-3 text-2xl hover:bg-white/10" aria-label="إغلاق">
                 ×

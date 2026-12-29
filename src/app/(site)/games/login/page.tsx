@@ -13,7 +13,7 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
       <div className="card w-full overflow-hidden">
-        <div className="bg-pattern bg-gradient-to-br from-emerald-600 to-royal-800 p-8 text-center text-white">
+        <div className="bg-emerald-600 p-8 text-center text-white">
           <div className="text-6xl">🎒</div>
           <h1 className="mt-3 font-display text-2xl font-black">دخول الطلبة</h1>
           <p className="mt-1 text-sm text-white/80">مركز الألعاب التعليمية</p>
