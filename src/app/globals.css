@@ -133,6 +133,39 @@ body {
   html { scroll-behavior: auto; }
 }
 
+/* ===== حلقة التعاون: الأذرع تأتي من أربع جهات وتتشابك مرة واحدة عند فتح الصفحة ===== */
+.ring-arm {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ring-join 1.25s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+.ring-arm-0 { --x: 420px; --y: -320px; animation-delay: 0.1s; }
+.ring-arm-1 { --x: 420px; --y: 320px; animation-delay: 0.2s; }
+.ring-arm-2 { --x: -420px; --y: 320px; animation-delay: 0.3s; }
+.ring-arm-3 { --x: -420px; --y: -320px; animation-delay: 0.4s; }
+@keyframes ring-join {
+  from { transform: translate(var(--x), var(--y)) rotate(-110deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.ring-photo { animation: ring-photo 0.8s 0.75s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes ring-photo {
+  from { transform: scale(0.55); opacity: 0; }
+}
+.ring-late { animation: ring-late 0.35s 1.35s ease-out both; }
+@keyframes ring-late {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-arm, .ring-photo, .ring-late { animation: none; }
+}
+
+/* انتقال شرائح عرض اللجنة */
+.showcase-in { animation: ring-late 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .showcase-in { animation: none; }
+}
+
 /* زخرفة خلفية خفيفة مستوحاة من الأنماط الهندسية الإسلامية */
 .bg-pattern {
   position: relative;
