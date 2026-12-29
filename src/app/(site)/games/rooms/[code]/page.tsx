@@ -20,7 +20,7 @@ export default async function RoomPage({ params }: { params: Promise<{ code: str
     );
   return (
     <>
-      <PageHero icon="🏁" title="غرفة التحدي الجماعي" subtitle="العبوا معاً، وتنافسوا بروح التعاون!" tone="from-emerald-600 via-teal-700 to-royal-800" crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/rooms", label: "غرف التحدي" }]} />
+      <PageHero title="غرفة التحدي الجماعي" subtitle="العبوا معاً، وتنافسوا بروح التعاون!" crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/rooms", label: "غرف التحدي" }]} />
       <div className="mx-auto max-w-7xl px-4 py-8">
         <RoomPlayer code={code} />
       </div>

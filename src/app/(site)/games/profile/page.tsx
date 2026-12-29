@@ -20,7 +20,7 @@ export default async function Profile() {
 
   return (
     <>
-      <PageHero icon="🎖️" title={`ملف ${student.name}`} subtitle={`الصف ${student.grade}`} tone="from-royal-600 to-emerald-700" crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/profile", label: "ملفي" }]} />
+      <PageHero title={`ملف ${student.name}`} subtitle={`الصف ${student.grade}`} crumbs={[{ href: "/games", label: "الألعاب" }, { href: "/games/profile", label: "ملفي" }]} />
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
         <div className="grid grid-cols-3 gap-4">
           {[
@@ -39,7 +39,7 @@ export default async function Profile() {
         <StudentAwards studentId={student.id} />
 
         <div className="card p-6">
-          <h2 className="font-display text-xl font-extrabold text-royal-900">🎖️ شاراتي</h2>
+          <h2 className="font-display text-xl font-extrabold text-royal-900">شاراتي</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
             {BADGES.map((b) => (
               <div key={b.code} className={cn("rounded-2xl p-4 text-center ring-1", owned.has(b.code) ? "bg-gold-50 ring-gold-300" : "bg-slate-50 opacity-50 grayscale ring-slate-200")}>
@@ -53,7 +53,7 @@ export default async function Profile() {
 
         <div className="grid gap-6 md:grid-cols-2">
           <div className="card p-6">
-            <h2 className="font-display text-xl font-extrabold text-royal-900">🏆 أفضل نتائجي</h2>
+            <h2 className="font-display text-xl font-extrabold text-royal-900">أفضل نتائجي</h2>
             <ul className="mt-4 space-y-2">
               {p.perGame.map((g) => (
                 <li key={g.gameSlug} className="flex items-center justify-between rounded-xl bg-slate-50 p-3">
@@ -65,7 +65,7 @@ export default async function Profile() {
             </ul>
           </div>
           <div className="card p-6">
-            <h2 className="font-display text-xl font-extrabold text-royal-900">🕒 آخر المحاولات</h2>
+            <h2 className="font-display text-xl font-extrabold text-royal-900">آخر المحاولات</h2>
             <ul className="mt-4 space-y-2 text-sm">
               {p.recent.map((r) => (
                 <li key={r.id} className="flex items-center justify-between rounded-xl bg-slate-50 p-3">

@@ -54,7 +54,7 @@ export default function SimpleForm({
 
   return (
     <div className="card sticky top-24 p-6">
-      <h3 className="font-display text-2xl font-extrabold text-royal-900">{icon} {title}</h3>
+      <h3 className="font-display text-2xl font-extrabold text-royal-900">{title}</h3>
       {intro && <p className="mt-2 text-sm leading-7 text-slate-600">{intro}</p>}
       {done ? (
         <div className="animate-pop mt-6 rounded-2xl bg-emerald-50 p-6 text-center text-emerald-800">

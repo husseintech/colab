@@ -10,7 +10,7 @@ export default function StudentBar({ student }: { student: Student }) {
   const router = useRouter();
   if (!student)
     return (
-      <div className="card flex flex-wrap items-center justify-between gap-4 bg-gradient-to-l from-gold-50 to-white p-5 ring-gold-200">
+      <div className="card flex flex-wrap items-center justify-between gap-4 bg-gold-50 p-5 ring-gold-200">
         <div className="flex items-center gap-3">
           <span className="text-4xl">👋</span>
           <div>
@@ -25,7 +25,7 @@ export default function StudentBar({ student }: { student: Student }) {
   return (
     <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-royal-500 to-emerald-500 text-xl font-black text-white">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-xl font-black text-white">
           {student.name.charAt(0)}
         </span>
         <div>
@@ -34,7 +34,7 @@ export default function StudentBar({ student }: { student: Student }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <Link href="/games/profile" className="btn-ghost">🎖️ ملفي وشاراتي</Link>
+        <Link href="/games/profile" className="btn-ghost">ملفي وشاراتي</Link>
         <button
           className="btn-ghost"
           onClick={async () => {

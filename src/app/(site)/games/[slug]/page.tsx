@@ -22,10 +22,10 @@ export default async function GamePage({ params }: Props) {
   return (
     <>
       <PageHero
-        icon={game.icon}
+       
         title={game.title}
         subtitle={game.description}
-        tone={game.color}
+       
         crumbs={[{ href: "/games", label: "الألعاب" }, { href: `/games/${slug}`, label: game.title }]}
       />
       <div className="mx-auto max-w-4xl px-4 py-10">

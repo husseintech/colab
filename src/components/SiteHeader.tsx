@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import Logo from "./Logo";
 
 const NAV = [
-  { href: "/", label: "الرئيسية" },
   { href: "/portfolio", label: "سجل الإنجاز" },
   { href: "/gallery", label: "معرض الإنجاز" },
   { href: "/portfolio/taawun-portal", label: "الخطة الإجرائية" },
   { href: "/portfolio/partnership-survey", label: "الاستفتاء" },
   { href: "/games", label: "الألعاب التعليمية" },
   { href: "/portfolio/honor-board", label: "فرسان التعاون" },
-  { href: "/app", label: "📲 حمّل التطبيق" },
+  { href: "/app", label: "التطبيق" },
 ];
 
 export const STUDENT_EVENT = "colab-student-change";
@@ -67,83 +67,82 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const studentName = useStudentName();
   const studentHref = studentName ? "/games" : "/games/login";
-  const studentLabel = studentName ? `🎮 أهلاً ${studentName.split(" ")[0]}` : "🎒 دخول الطلبة";
+  const studentLabel = studentName ? `أهلاً ${studentName.split(" ")[0]}` : "دخول الطلبة";
   const adminName = useAdminName();
-  const adminLabel = adminName ? `🛡️ أهلاً ${greetingName(adminName)}` : "🛡️ دخول الإدارة";
+  const adminLabel = adminName ? `أهلاً ${greetingName(adminName)}` : "دخول الإدارة";
   // على الهاتف لا يتسع الشريط لزرين: يظهر ترحيب المدير مكان زر الطلبة إن لم يكن هناك طالب داخل
   const adminOnTop = Boolean(adminName) && !studentName;
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  // الرابط الأدق فقط يُعلَّم نشطاً (صفحة الاستفتاء لا تُعلِّم «سجل الإنجاز» معها)
+  const best = NAV.filter((n) => pathname.startsWith(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const active = (href: string) => (href === "/" ? pathname === "/" : href === best);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-royal-900/95 text-white backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-3">
-          <Logo className="h-11 w-11" />
+    <header className="no-print sticky top-0 z-40 border-b border-royal-100 bg-white">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4">
+        <Link href="/" className="flex shrink-0 items-center gap-3">
+          <Logo className="h-12 w-12" />
           <div className="leading-tight">
-            <div className="font-display text-lg font-extrabold">{SITE.name}</div>
-            <div className="text-xs text-royal-200">{SITE.school}</div>
+            <div className="font-display text-base font-semibold text-royal-900">قيمة التعاون</div>
+            <div className="mt-0.5 hidden text-xs text-slate-600 min-[400px]:block">{SITE.school}</div>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="ms-auto hidden h-full items-center xl:flex" aria-label="التنقل الرئيسي">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
+              aria-current={active(n.href) ? "page" : undefined}
               className={cn(
-                "rounded-lg px-3 py-2 text-sm font-semibold transition",
-                active(n.href) ? "bg-white/15 text-gold-300" : "text-royal-100 hover:bg-white/10",
+                "flex h-full items-center border-b-[3px] px-3 pt-[3px] text-[15px] font-medium transition-colors",
+                active(n.href) ? "border-gold-400 text-royal-900" : "border-transparent text-slate-600 hover:text-royal-900",
               )}
             >
               {n.label}
             </Link>
           ))}
-          <Link href={studentHref} className="ms-2 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-400">
-            {studentLabel}
-          </Link>
-          <Link href="/admin" className="whitespace-nowrap rounded-lg bg-gold-400 px-3 py-2 text-sm font-bold text-royal-950 hover:bg-gold-300">
-            {adminLabel}
-          </Link>
         </nav>
+        <Link href="/admin" className="ms-3 hidden whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold text-royal-800 ring-1 ring-royal-200 hover:bg-royal-50 xl:block">
+          {adminLabel}
+        </Link>
+        <Link href={studentHref} className="hidden whitespace-nowrap rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 xl:block">
+          {studentLabel}
+        </Link>
 
         <Link
           href={adminOnTop ? "/admin" : studentHref}
           className={cn(
-            "ms-auto whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold lg:hidden",
-            adminOnTop ? "bg-gold-400 text-royal-950" : "bg-emerald-500 text-white",
+            "ms-auto whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold xl:hidden",
+            adminOnTop ? "text-royal-800 ring-1 ring-royal-200" : "bg-emerald-600 text-white",
           )}
         >
           {adminOnTop ? adminLabel : studentLabel}
         </Link>
         <button
-          className="rounded-lg p-2 ring-1 ring-white/20 lg:hidden"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-royal-900 ring-1 ring-royal-200 xl:hidden"
           onClick={() => setOpen((o) => !o)}
-          aria-label="القائمة"
+          aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
           aria-expanded={open}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
       {open && (
-        <nav className="border-t border-white/10 px-4 pb-4 lg:hidden">
-          {NAV.map((n) => (
+        <nav className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-royal-100 bg-white px-4 pb-6 pt-2 xl:hidden" aria-label="القائمة">
+          {[{ href: "/", label: "الرئيسية" }, ...NAV].map((n) => (
             <Link
               key={n.href}
               href={n.href}
               onClick={() => setOpen(false)}
-              className={cn("block rounded-lg px-3 py-2.5 font-semibold", active(n.href) ? "bg-white/15 text-gold-300" : "text-royal-100")}
+              className={cn("block border-b border-royal-50 py-3.5 text-lg font-medium", active(n.href) ? "text-emerald-600" : "text-royal-900")}
             >
               {n.label}
             </Link>
           ))}
-          <Link href={studentHref} onClick={() => setOpen(false)} className="mt-2 block rounded-lg bg-emerald-500 px-3 py-2.5 text-center font-bold text-white">
-            {studentLabel}
-          </Link>
-          <Link href="/admin" onClick={() => setOpen(false)} className="mt-2 block rounded-lg bg-gold-400 px-3 py-2.5 text-center font-bold text-royal-950">
-            {adminLabel}
-          </Link>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Link href={studentHref} onClick={() => setOpen(false)} className="btn-emerald">{studentLabel}</Link>
+            <Link href="/admin" onClick={() => setOpen(false)} className="btn-ghost">{adminLabel}</Link>
+          </div>
         </nav>
       )}
     </header>

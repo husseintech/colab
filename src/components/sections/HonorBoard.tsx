@@ -24,7 +24,7 @@ export default function HonorBoard({ rows }: { rows: Row[] }) {
 
   return (
     <div className="space-y-10">
-      <div className="bg-pattern overflow-hidden rounded-3xl bg-gradient-to-br from-gold-500 via-gold-600 to-gold-800 p-8 text-white shadow-xl">
+      <div className="rounded-3xl bg-royal-900 p-8 text-white">
         <div className="text-center">
           <div className="text-6xl">🏆</div>
           <h3 className="mt-2 font-ruqaa text-4xl">فرسان التعاون</h3>
@@ -44,7 +44,7 @@ export default function HonorBoard({ rows }: { rows: Row[] }) {
 
       {past.length > 0 && (
         <div>
-          <h3 className="mb-4 font-display text-xl font-extrabold text-royal-900">📜 أرشيف لوحة الشرف</h3>
+          <h3 className="mb-4 font-display text-xl font-extrabold text-royal-900">أرشيف لوحة الشرف</h3>
           <div className="grid gap-4 md:grid-cols-2">
             {past.map((w) => (
               <div key={w.label} className="card p-5">

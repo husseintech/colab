@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "دخول الإدارة", robots: { 
 export default async function AdminLogin() {
   if (await getAdmin()) redirect("/admin");
   return (
-    <div className="bg-pattern flex min-h-screen items-center justify-center bg-gradient-to-br from-royal-800 to-royal-950 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-royal-900 px-4">
       <div className="card w-full max-w-md overflow-hidden">
         <div className="bg-royal-50 p-8 text-center">
           <Logo className="mx-auto h-20 w-20" />

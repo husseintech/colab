@@ -196,7 +196,7 @@ export default function RoomPlayer({ code }: { code: string }) {
       <div>
         {header}
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="card bg-gradient-to-br from-royal-700 to-emerald-700 p-10 text-center text-white lg:col-span-2">
+          <div className="card bg-royal-900 p-10 text-center text-white lg:col-span-2">
             <div className="text-lg font-bold opacity-90">تبدأ اللعبة بعد</div>
             <div className="my-4 font-display text-8xl font-black tabular-nums">{fmt(left)}</div>
             <div className="text-sm opacity-90">
@@ -222,7 +222,7 @@ export default function RoomPlayer({ code }: { code: string }) {
       <div>
         {header}
         <div className="card overflow-hidden">
-          <div className="bg-gradient-to-br from-gold-500 to-gold-700 p-8 text-center text-white">
+          <div className="bg-gold-700 p-8 text-center text-white">
             <div className="text-6xl">🎉</div>
             <h2 className="mt-2 font-display text-3xl font-black">انتهت اللعبة!</h2>
             {room.kind === "teams" && <p className="mt-2 text-xl font-bold">{winnerTeam === -1 ? "تعادل الفريقان 🤝" : `الفائز: ${TEAM_NAMES[winnerTeam]}`}</p>}

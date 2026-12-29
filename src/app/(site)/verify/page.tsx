@@ -16,7 +16,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHero icon="📜" title="التحقق من شهادة" subtitle="أدخل الرقم التسلسلي المطبوع على الشهادة للتأكد من صحتها." crumbs={[{ href: "/verify", label: "التحقق" }]} />
+      <PageHero title="التحقق من شهادة" subtitle="أدخل الرقم التسلسلي المطبوع على الشهادة للتأكد من صحتها." crumbs={[{ href: "/verify", label: "التحقق" }]} />
       <div className="mx-auto max-w-2xl px-4 py-10">
         <form className="card flex gap-2 p-5">
           <input name="serial" defaultValue={serial} className="input font-mono" dir="ltr" placeholder="MNS-2026-XXXXXX" />

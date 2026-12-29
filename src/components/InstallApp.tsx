@@ -22,7 +22,7 @@ export default function InstallApp({ apkUrl, apkInfo }: { apkUrl: string; apkInf
     return () => window.removeEventListener("beforeinstallprompt", h);
   }, []);
 
-  if (installed) return <div className="card p-6 text-center text-lg font-bold text-emerald-700">✅ التطبيق مثبّت على جهازك ويعمل الآن</div>;
+  if (installed) return <div className="card p-6 text-center text-lg font-bold text-emerald-700">التطبيق مثبّت على جهازك ويعمل الآن</div>;
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -31,13 +31,13 @@ export default function InstallApp({ apkUrl, apkInfo }: { apkUrl: string; apkInf
         <h3 className="mt-2 font-display text-xl font-black text-royal-900">أندرويد — ملف التطبيق (APK)</h3>
         {apkInfo ? (
           <>
-            <a href={apkUrl} download className="btn-emerald mt-4 block px-6 py-3 text-center text-lg">⬇ تحميل التطبيق ({apkInfo.sizeMb} ميجا)</a>
+            <a href={apkUrl} download className="btn-emerald mt-4 block px-6 py-3 text-center text-lg">تحميل التطبيق ({apkInfo.sizeMb} ميجا)</a>
             <p className="mt-2 text-xs text-slate-500">الإصدار {apkInfo.version}</p>
             <ol className="mt-4 list-decimal space-y-2 ps-5 text-sm leading-7 text-slate-700">
               <li>اضغط «تحميل التطبيق» وانتظر انتهاء التحميل.</li>
               <li>افتح الملف من إشعار التحميل أو من تطبيق «الملفات».</li>
               <li>إذا ظهرت رسالة منع، اضغط «الإعدادات» ثم فعّل <b>السماح من هذا المصدر</b>، وارجع واضغط «تثبيت».</li>
-              <li>افتح التطبيق من أيقونة 🤝 على شاشتك.</li>
+              <li>افتح التطبيق من أيقونة على شاشتك.</li>
             </ol>
             <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">قد يعرض الجهاز تنبيهاً لأن التطبيق من خارج المتجر، وهذا طبيعي. التطبيق خاص بمدرسة ذكور المنصور الأساسية ولا يطلب أي صلاحيات.</p>
           </>
@@ -60,7 +60,7 @@ export default function InstallApp({ apkUrl, apkInfo }: { apkUrl: string; apkInf
             <li>اضغط «إضافة»، وستجد أيقونة التطبيق على شاشتك.</li>
           </ol>
         ) : evt ? (
-          <button className="btn-primary mt-4 w-full py-3 text-lg" onClick={() => evt.prompt()}>📲 تثبيت التطبيق الآن</button>
+          <button className="btn-primary mt-4 w-full py-3 text-lg" onClick={() => evt.prompt()}>تثبيت التطبيق الآن</button>
         ) : (
           <p className="mt-4 text-sm leading-7 text-slate-700">
             على الحاسوب أو متصفح كروم: اضغط على أيقونة التثبيت في شريط العنوان. على آيفون: افتح الصفحة من Safari ثم «مشاركة» ← «إضافة إلى الشاشة الرئيسية».
