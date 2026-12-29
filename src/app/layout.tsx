@@ -8,6 +8,7 @@ import "@fontsource/amiri/400.css";
 import "@fontsource/amiri/700.css";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+import CursorLabel from "@/components/CursorLabel";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
@@ -39,8 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen">
+      <body className="site-cursor min-h-screen">
         {children}
+        <CursorLabel />
         <PwaRegister />
       </body>
     </html>

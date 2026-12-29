@@ -14,7 +14,7 @@ export default function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section data-cursor-label className="relative overflow-hidden bg-royal-900 text-white">
+    <section className="relative overflow-hidden bg-royal-900 text-white">
       <svg viewBox="0 0 400 400" className="pointer-events-none absolute -left-32 top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 md:block" fill="none" strokeWidth="46" strokeLinecap="round" aria-hidden>
         <path d="M200 40 A160 160 0 0 1 360 200" stroke="#264d80" />
         <path d="M360 200 A160 160 0 0 1 200 360" stroke="#17733b" />
