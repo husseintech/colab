@@ -1,24 +1,26 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** الأماكن الوحيدة التي تختفي فيها البطاقة: الكتابة والفيديو */
-const HIDE_OVER = "input,textarea,select,iframe,video";
+const POS_KEY = "cursor-label-pos";
 
 /**
  * بطاقة «مبادرة التعاون | المنصور» التي ترافق مؤشر الماوس.
- * تبقى ظاهرة في كل صفحات الموقع، ولا تختفي إلا فوق حقول الكتابة والفيديو وأثناء السحب (كقطع البازل).
+ * تبقى ظاهرة دائماً في كل الصفحات: فوق الأزرار والحقول والفيديو وأثناء التمرير والسحب، ومن لحظة فتح الصفحة قبل تحريك الماوس.
+ * (تُستثنى صفحات الطباعة وعرض اللجنة.)
  * السهم نفسه مؤشر أصلي من المتصفح (globals.css) فلا يتأخر عن اليد. لا تعمل على شاشات اللمس.
  */
 export default function CursorLabel() {
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const off = pathname.startsWith("/report") || pathname.startsWith("/showcase");
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
-    let started = false;
 
     const draw = () => {
       const k = still ? 1 : 0.28;
@@ -27,37 +29,55 @@ export default function CursorLabel() {
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(draw) : 0;
     };
-    const show = (on: boolean) => {
-      el.dataset.on = String(on);
+    const place = (cx: number, cy: number) => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      // أسفل السهم، وتنقلب إلى الجهة الأخرى عند حافة الشاشة
+      tx = cx + 20 + w > innerWidth - 8 ? cx - w - 10 : cx + 20;
+      ty = cy + 24 + h > innerHeight - 8 ? cy - h - 10 : cy + 24;
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const w = el.offsetWidth, h = el.offsetHeight;
-      // أسفل السهم، وتنقلب إلى الجهة الأخرى عند حافة الشاشة
-      tx = e.clientX + 20 + w > innerWidth - 8 ? e.clientX - w - 10 : e.clientX + 20;
-      ty = e.clientY + 24 + h > innerHeight - 8 ? e.clientY - h - 10 : e.clientY + 24;
-      if (!started) {
-        started = true;
-        x = tx;
-        y = ty;
-      }
-      show(e.buttons === 0 && !(e.target as Element).closest?.(HIDE_OVER));
+      place(e.clientX, e.clientY);
       if (!raf) raf = requestAnimationFrame(draw);
     };
-    const leave = () => show(false);
 
-    // pointerover يلتقط الدخول إلى الفيديو المضمّن، وتغيّر ما تحت المؤشر أثناء التمرير
+    // المتصفح لا يخبرنا بموضع المؤشر قبل أول حركة: نبدأ من آخر موضع معروف، وإلا فمن أعلى وسط الصفحة
+    let start = [innerWidth / 2, 90];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(POS_KEY) ?? "null");
+      if (Array.isArray(saved) && saved.every(Number.isFinite)) start = [Math.min(saved[0], innerWidth), Math.min(saved[1], innerHeight)];
+    } catch {}
+    place(start[0], start[1]);
+    x = tx;
+    y = ty;
+    draw();
+    el.dataset.on = "true";
+
+    const save = (e: PointerEvent) => {
+      last = [e.clientX, e.clientY];
+    };
+    let last = start;
+    const store = () => {
+      try {
+        sessionStorage.setItem(POS_KEY, JSON.stringify(last));
+      } catch {}
+    };
+
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerover", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leave);
+    window.addEventListener("pointermove", save, { passive: true });
+    window.addEventListener("pagehide", store);
     return () => {
       cancelAnimationFrame(raf);
+      store();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerover", move);
-      document.documentElement.removeEventListener("pointerleave", leave);
+      window.removeEventListener("pointermove", save);
+      window.removeEventListener("pagehide", store);
     };
-  }, []);
+  }, [off]);
 
+  if (off) return null;
   return (
     <div ref={ref} data-on="false" aria-hidden className="cursor-label no-print">
       <span className="cursor-label-in">
