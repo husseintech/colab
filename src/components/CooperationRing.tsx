@@ -5,6 +5,7 @@ import { useState } from "react";
 import { activitiesLabel, cn } from "@/lib/utils";
 import type { DomainKey } from "@/lib/site";
 import CoverImage from "./CoverImage";
+import RingArms, { ringIconPos } from "./RingArms";
 import { DOMAIN_TONE, DomainIcon } from "./icons";
 
 export type RingDomain = {
@@ -13,32 +14,6 @@ export type RingDomain = {
   count: number;
   activity: { id: number; title: string; image: string } | null;
 };
-
-const C = 250;
-const R = 206;
-const W = 58;
-
-const pt = (deg: number) => {
-  const a = (deg * Math.PI) / 180;
-  return `${(C + R * Math.cos(a)).toFixed(2)} ${(C + R * Math.sin(a)).toFixed(2)}`;
-};
-const arc = (from: number, to: number) => `M ${pt(from)} A ${R} ${R} 0 ${to - from > 180 ? 1 : 0} 1 ${pt(to)}`;
-
-/** ذراع كل مجال: يبدأ تحت الذراع السابق وينتهي فوق التالي، كالأيدي المتشابكة في الشعار */
-const START = [-90, 0, 90, 180];
-const SPAN = 100;
-
-function Arm({ i, hex, headOnly = false }: { i: number; hex: string; headOnly?: boolean }) {
-  const from = START[i];
-  const to = from + SPAN;
-  return (
-    <>
-      <path d={arc(to - 14, to)} stroke="#fff" strokeWidth={W + 14} strokeLinecap="round" fill="none" />
-      <path d={arc(headOnly ? to - 40 : from, to)} stroke={hex} strokeWidth={W} strokeLinecap={headOnly ? "butt" : "round"} fill="none" />
-      {headOnly && <path d={arc(to - 1, to)} stroke={hex} strokeWidth={W} strokeLinecap="round" fill="none" />}
-    </>
-  );
-}
 
 /** حلقة التعاون: أربعة مجالات متشابكة حول صورة حقيقية من آخر نشاط في المجال المختار */
 export default function CooperationRing({ domains, initial }: { domains: RingDomain[]; initial: DomainKey }) {
@@ -49,7 +24,7 @@ export default function CooperationRing({ domains, initial }: { domains: RingDom
     <div className="mx-auto w-full max-w-[520px]">
       <div className="relative aspect-square">
         {/* الصورة في قلب الحلقة */}
-        <div className="absolute inset-[18.5%] overflow-hidden rounded-full bg-royal-50">
+        <div className="ring-photo absolute inset-[18.5%] overflow-hidden rounded-full bg-royal-50">
           {cur.activity ? (
             <CoverImage key={cur.activity.id} src={cur.activity.image} alt={cur.activity.title} eager />
           ) : (
@@ -58,31 +33,19 @@ export default function CooperationRing({ domains, initial }: { domains: RingDom
             </div>
           )}
         </div>
-        <svg viewBox="0 0 500 500" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          {[3, 2, 1, 0].map((i) => (
-            <g key={i} className="pointer-events-auto cursor-pointer" onClick={() => setSel(domains[i].key)}>
-              <Arm i={i} hex={DOMAIN_TONE[domains[i].key].hex} />
-            </g>
-          ))}
-          <g className="pointer-events-auto cursor-pointer" onClick={() => setSel(domains[3].key)}>
-            <Arm i={3} hex={DOMAIN_TONE[domains[3].key].hex} headOnly />
-          </g>
-        </svg>
-        {domains.map((d, i) => {
-          const a = ((START[i] + SPAN / 2) * Math.PI) / 180;
-          return (
+        <RingArms domains={domains.map((d) => d.key)} onSelect={setSel} />
+        {domains.map((d, i) => (
             <span
               key={d.key}
               className={cn(
-                "pointer-events-none absolute grid h-[9%] w-[9%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full transition-colors",
+                "ring-late pointer-events-none absolute grid h-[9%] w-[9%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full transition-colors",
                 d.key === sel ? "bg-white text-royal-900" : d.key === "social" ? "text-royal-950" : "text-white",
               )}
-              style={{ left: `${((C + R * Math.cos(a)) / 500) * 100}%`, top: `${((C + R * Math.sin(a)) / 500) * 100}%` }}
+              style={ringIconPos(i)}
             >
               <DomainIcon k={d.key} className="h-5 w-5 sm:h-7 sm:w-7" />
             </span>
-          );
-        })}
+        ))}
       </div>
 
       <div className="mt-6 grid grid-cols-4 gap-1" role="group" aria-label="مجالات المبادرة">

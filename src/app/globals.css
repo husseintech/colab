@@ -133,6 +133,77 @@ body {
   html { scroll-behavior: auto; }
 }
 
+/* ===== حلقة التعاون: الأذرع تأتي من أربع جهات وتتشابك مرة واحدة عند فتح الصفحة ===== */
+.ring-arm {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ring-join 1.25s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+.ring-arm-0 { --x: 420px; --y: -320px; animation-delay: 0.1s; }
+.ring-arm-1 { --x: 420px; --y: 320px; animation-delay: 0.2s; }
+.ring-arm-2 { --x: -420px; --y: 320px; animation-delay: 0.3s; }
+.ring-arm-3 { --x: -420px; --y: -320px; animation-delay: 0.4s; }
+@keyframes ring-join {
+  from { transform: translate(var(--x), var(--y)) rotate(-110deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.ring-photo { animation: ring-photo 0.8s 0.75s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes ring-photo {
+  from { transform: scale(0.55); opacity: 0; }
+}
+.ring-late { animation: ring-late 0.35s 1.35s ease-out both; }
+@keyframes ring-late {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-arm, .ring-photo, .ring-late { animation: none; }
+}
+
+/* انتقال شرائح عرض اللجنة */
+.showcase-in { animation: ring-late 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .showcase-in { animation: none; }
+}
+
+/* ===== مؤشر الماوس بهوية المبادرة (أجهزة الماوس فقط) ===== */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.cursor-label-in {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--color-royal-900);
+  padding: 0.35rem 0.8rem 0.35rem 0.9rem;
+  font-size: 0.82rem;
+  color: #fff;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.cursor-label[data-on="true"] .cursor-label-in {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-cursor {
+    cursor: url("/cursors/arrow.png") 3 2, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 3 2, auto;
+  }
+  .site-cursor :is(a, button:not(:disabled), select, summary, label, .cursor-pointer) {
+    cursor: url("/cursors/link.png") 3 2, pointer;
+    cursor: image-set(url("/cursors/link.png") 1x, url("/cursors/link@2x.png") 2x) 3 2, pointer;
+  }
+}
+
 /* زخرفة خلفية خفيفة مستوحاة من الأنماط الهندسية الإسلامية */
 .bg-pattern {
   position: relative;
