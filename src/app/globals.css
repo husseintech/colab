@@ -166,6 +166,44 @@ body {
   .showcase-in { animation: none; }
 }
 
+/* ===== مؤشر الماوس بهوية المبادرة (أجهزة الماوس فقط) ===== */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.cursor-label-in {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--color-royal-900);
+  padding: 0.35rem 0.8rem 0.35rem 0.9rem;
+  font-size: 0.82rem;
+  color: #fff;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.cursor-label[data-on="true"] .cursor-label-in {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-cursor {
+    cursor: url("/cursors/arrow.png") 3 2, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 3 2, auto;
+  }
+  .site-cursor :is(a, button:not(:disabled), select, summary, label, .cursor-pointer) {
+    cursor: url("/cursors/link.png") 3 2, pointer;
+    cursor: image-set(url("/cursors/link.png") 1x, url("/cursors/link@2x.png") 2x) 3 2, pointer;
+  }
+}
+
 /* زخرفة خلفية خفيفة مستوحاة من الأنماط الهندسية الإسلامية */
 .bg-pattern {
   position: relative;

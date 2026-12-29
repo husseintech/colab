@@ -27,7 +27,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ===== الواجهة: حلقة التعاون ===== */}
-      <div className="overflow-x-clip">
+      <div className="overflow-x-clip" data-cursor-label>
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-10 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div>
           <h1 className="text-balance font-display text-[2.6rem] font-bold leading-[1.3] text-royal-900 sm:text-6xl sm:leading-[1.25] xl:text-7xl xl:leading-[1.22]">
